@@ -1,0 +1,38 @@
+\section{Findings and Conclusions}
+\label{sec:findings}
+
+\subsection{Key Findings}
+\label{ssec:key_findings}
+
+\begin{enumerate}
+    \item \textbf{Temporal-QBER features enable multi-attack classification.} The 63 features capture distinct temporal, spectral, and basis-dependent signatures for 7 eavesdropping attacks, achieving \input{generated/bb84_63_xgb_acc.tex} accuracy with XGBoost on the 63-feature set.
+
+    \item \textbf{Monitoring features close the gap for low-QBER attacks.} Adding 5 detector-side features (double-click rate, empty-gate rate, decoy ratios, vacuum yield, single-photon fraction) improves PNS F1 by \input{generated/f1_pns_improvement.tex}\% and beam splitting F1 by \input{generated/f1_bs_improvement.tex}\% for XGBoost, with the largest absolute gains for Random Forest (\input{generated/rf_acc_improvement.tex}\% accuracy improvement).
+
+    \item \textbf{XGBoost is the most accurate classifier.} It consistently achieves the highest accuracy (\input{generated/bb84_63_xgb_acc.tex} / \input{generated/bb84_mon_xgb_acc.tex}) and macro-F1 (\input{generated/bb84_63_xgb_f1.tex} / \input{generated/bb84_mon_xgb_f1.tex}) across both feature sets, with low CV variance.
+
+    \item \textbf{PNS is the hardest class in BB84\_63, not beam splitting.} In BB84\_63, PNS has the lowest F1 for XGBoost (\input{generated/f1_pns_63_xgb.tex}), while beam splitting achieves \input{generated/f1_bs_63_xgb.tex}. Monitoring features dramatically improve PNS to \input{generated/f1_pns_mon_xgb.tex}.
+
+    \item \textbf{Quantum cloning and intercept-resend are easily detected.} Both introduce high, distinctive QBER signatures. Quantum cloning achieves F1 \input{generated/f1_qc_63_xgb.tex} (BB84\_63) / \input{generated/f1_qc_mon_xgb.tex} (BB84\_Monitors) for XGBoost.
+
+    \item \textbf{Basis-dependent features are critical for time-shift and fake state.} The 11 basis-dependent features (Group G) capture the rectilinear/diagonal asymmetry that is the primary signature of time-shift attacks and detector-mismatch fake state variants.
+
+    \item \textbf{SHAP explanations confirm physical interpretability.} Top features map to known attack mechanisms: spectral\_bandwidth $\rightarrow$ irregular error patterns (quantum cloning, time-shift), rect\_burst\_energy $\rightarrow$ basis-dependent attacks, double\_click\_rate $\rightarrow$ Trojan horse, single\_photon\_fraction $\rightarrow$ PNS.
+
+    \item \textbf{Per-session parameter randomization prevents shortcut learning.} Without randomization, models could memorize fixed parameter combinations rather than learning generalizable attack signatures.
+
+    \item \textbf{The remaining weak spot is intercept-resend $\rightarrow$ quantum cloning confusion.} In BB84\_Monitors XGBoost, intercept-resend is still misclassified as quantum cloning in \input{generated/conf_ir_qc_mon.tex} cases (vs \input{generated/conf_ir_qc_63.tex} in BB84\_63). This cluster (intercept-resend + time-shift $\rightarrow$ quantum cloning) is the remaining weak spot after monitoring features are added.
+\end{enumerate}
+
+\subsection{Conclusions}
+\label{ssec:conclusions}
+
+\textbf{The temporal-QBER ML framework is effective for practical eavesdropping detection.} It moves beyond the single QBER threshold to a multi-class detector that identifies the attack type, enabling targeted countermeasures: increase privacy amplification for PNS, recalibrate detector timing for time-shift, shield against Trojan horse probes.
+
+\textbf{Detector monitoring is a low-cost, high-impact extension.} The 5 monitoring features require no protocol changes -- only software analysis of existing detector logs. They provide the most value for the attacks that temporal-QBER features struggle with (PNS, beam splitting, Trojan horse, fake state). Random Forest with monitoring features achieves \input{generated/bb84_mon_rf_acc.tex} accuracy with \input{generated/bb84_mon_rf_f1.tex} macro-F1, making it a strong default due to its interpretability and robustness.
+
+\textbf{XGBoost with monitoring features is the top performer for accuracy-critical deployments.} It achieves \input{generated/bb84_mon_xgb_acc.tex} accuracy and \input{generated/bb84_mon_xgb_f1.tex} macro-F1, with the most stable cross-validation (std \input{generated/bb84_mon_xgb_acc_std.tex}).
+
+\textbf{Future work should address the intercept-resend / time-shift $\rightarrow$ quantum cloning confusion triangle.} Potential directions: (1) phase-randomized decoy states, (2) higher-dimensional temporal features, (3) ensemble methods combining temporal-QBER with channel monitoring, (4) few-shot learning for novel attack variants.
+
+\textbf{The framework is deployment-ready.} The \texttt{predict\_and\_report.py} script provides an operational interface: simulate $\rightarrow$ extract features $\rightarrow$ predict with 6 models $\rightarrow$ color-coded HTML report. All random seeds are fixed for reproducibility.

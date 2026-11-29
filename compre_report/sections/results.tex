@@ -1,0 +1,142 @@
+\section{Results}
+\label{sec:results}
+
+This section presents the classification results for both experiments: BB84\_63 (63 temporal-QBER features) and BB84\_Monitors (63 + 5 monitoring features = 68 features). All metrics are computed on the held-out test set (20\% of 24,000 sessions = 4,800 sessions) with 5-fold cross-validation on the training set.
+
+\subsection{Overall Model Comparison}
+\label{ssec:overall_comparison}
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Test Set Performance: BB84\_63 vs BB84\_Monitors}
+\label{tab:overall_results}
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{3}{c}{\textbf{BB84\_63 (63 feat.)}} & \multicolumn{3}{c}{\textbf{BB84\_Mon (68 feat.)}} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7}
+\textbf{Model} & \textbf{Acc.} & \textbf{Macro-F1} & \textbf{ROC-AUC} & \textbf{Acc.} & \textbf{Macro-F1} & \textbf{ROC-AUC} \\
+\midrule
+Random Forest & \input{generated/bb84_63_rf_acc.tex} & \input{generated/bb84_63_rf_f1.tex} & \input{generated/bb84_63_rf_auc.tex} & \input{generated/bb84_mon_rf_acc.tex} & \input{generated/bb84_mon_rf_f1.tex} & \input{generated/bb84_mon_rf_auc.tex} \\
+XGBoost & \input{generated/bb84_63_xgb_acc.tex} & \input{generated/bb84_63_xgb_f1.tex} & \input{generated/bb84_63_xgb_auc.tex} & \input{generated/bb84_mon_xgb_acc.tex} & \input{generated/bb84_mon_xgb_f1.tex} & \input{generated/bb84_mon_xgb_auc.tex} \\
+SVM-RBF & \input{generated/bb84_63_svm_acc.tex} & \input{generated/bb84_63_svm_f1.tex} & \input{generated/bb84_63_svm_auc.tex} & \input{generated/bb84_mon_svm_acc.tex} & \input{generated/bb84_mon_svm_f1.tex} & \input{generated/bb84_mon_svm_auc.tex} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent
+\textbf{Key observations:}
+\begin{itemize}
+    \item XGBoost achieves the highest accuracy (\input{generated/bb84_63_xgb_acc.tex} / \input{generated/bb84_mon_xgb_acc.tex}) and macro-F1 (\input{generated/bb84_63_xgb_f1.tex} / \input{generated/bb84_mon_xgb_f1.tex}) in both experiments.
+    \item Adding monitoring features improves all three models, with the largest absolute accuracy gain for Random Forest (\input{generated/rf_acc_improvement.tex}\%).
+    \item SVM-RBF shows the smallest absolute accuracy improvement from monitoring features (\input{generated/svm_acc_improvement.tex}\%).
+    \item Cross-validation scores are consistent with test performance (CV std $<$ 0.01), indicating no overfitting.
+\end{itemize}
+
+\subsection{Per-Class F1 Scores}
+\label{ssec:per_class_f1}
+
+\begin{table}[H]
+\centering
+\caption{Per-Class F1 Scores (Test Set)}
+\label{tab:per_class_f1}
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{3}{c}{\textbf{BB84\_63}} & \multicolumn{3}{c}{\textbf{BB84\_Monitors}} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7}
+\textbf{Attack Class} & \textbf{RF} & \textbf{XGB} & \textbf{SVM} & \textbf{RF} & \textbf{XGB} & \textbf{SVM} \\
+\midrule
+Normal & \input{generated/f1_normal_63_rf.tex} & \input{generated/f1_normal_63_xgb.tex} & \input{generated/f1_normal_63_svm.tex} & \input{generated/f1_normal_mon_rf.tex} & \input{generated/f1_normal_mon_xgb.tex} & \input{generated/f1_normal_mon_svm.tex} \\
+Intercept-Resend & \input{generated/f1_ir_63_rf.tex} & \input{generated/f1_ir_63_xgb.tex} & \input{generated/f1_ir_63_svm.tex} & \input{generated/f1_ir_mon_rf.tex} & \input{generated/f1_ir_mon_xgb.tex} & \input{generated/f1_ir_mon_svm.tex} \\
+PNS & \input{generated/f1_pns_63_rf.tex} & \input{generated/f1_pns_63_xgb.tex} & \input{generated/f1_pns_63_svm.tex} & \input{generated/f1_pns_mon_rf.tex} & \input{generated/f1_pns_mon_xgb.tex} & \input{generated/f1_pns_mon_svm.tex} \\
+Beam Splitting & \input{generated/f1_bs_63_rf.tex} & \input{generated/f1_bs_63_xgb.tex} & \input{generated/f1_bs_63_svm.tex} & \input{generated/f1_bs_mon_rf.tex} & \input{generated/f1_bs_mon_xgb.tex} & \input{generated/f1_bs_mon_svm.tex} \\
+Time-Shift & \input{generated/f1_ts_63_rf.tex} & \input{generated/f1_ts_63_xgb.tex} & \input{generated/f1_ts_63_svm.tex} & \input{generated/f1_ts_mon_rf.tex} & \input{generated/f1_ts_mon_xgb.tex} & \input{generated/f1_ts_mon_svm.tex} \\
+Trojan Horse & \input{generated/f1_th_63_rf.tex} & \input{generated/f1_th_63_xgb.tex} & \input{generated/f1_th_63_svm.tex} & \input{generated/f1_th_mon_rf.tex} & \input{generated/f1_th_mon_xgb.tex} & \input{generated/f1_th_mon_svm.tex} \\
+Quantum Cloning & \input{generated/f1_qc_63_rf.tex} & \input{generated/f1_qc_63_xgb.tex} & \input{generated/f1_qc_63_svm.tex} & \input{generated/f1_qc_mon_rf.tex} & \input{generated/f1_qc_mon_xgb.tex} & \input{generated/f1_qc_mon_svm.tex} \\
+Fake State & \input{generated/f1_fs_63_rf.tex} & \input{generated/f1_fs_63_xgb.tex} & \input{generated/f1_fs_63_svm.tex} & \input{generated/f1_fs_mon_rf.tex} & \input{generated/f1_fs_mon_xgb.tex} & \input{generated/f1_fs_mon_svm.tex} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent
+\textbf{Key observations (per-class):}
+\begin{itemize}
+    \item PNS is the hardest class in BB84\_63 (XGBoost F1 \input{generated/f1_pns_63_xgb.tex}), followed by beam splitting (\input{generated/f1_bs_63_xgb.tex}); both exploit multi-photon pulses with low QBER disturbance.
+    \item Monitoring features deliver the largest per-class gains exactly where temporal-QBER features struggle: PNS F1 \input{generated/f1_pns_63_xgb.tex} $\rightarrow$ \input{generated/f1_pns_mon_xgb.tex} and beam splitting F1 \input{generated/f1_bs_63_xgb.tex} $\rightarrow$ \input{generated/f1_bs_mon_xgb.tex} for XGBoost.
+    \item Trojan horse and fake state also improve markedly with monitoring features (XGBoost F1 \input{generated/f1_th_63_xgb.tex} $\rightarrow$ \input{generated/f1_th_mon_xgb.tex} and \input{generated/f1_fs_63_xgb.tex} $\rightarrow$ \input{generated/f1_fs_mon_xgb.tex}), consistent with their detector-side signatures.
+    \item Quantum cloning and intercept-resend are already well detected from temporal features alone (XGBoost F1 \input{generated/f1_qc_63_xgb.tex} and \input{generated/f1_ir_63_xgb.tex} in BB84\_63).
+\end{itemize}
+
+\subsection{Confusion Matrices}
+\label{ssec:confusion_matrices}
+
+Confusion matrices for all 6 models (3 per experiment) are shown below. The primary off-diagonal confusions occur between PNS and beam splitting (both exploit multi-photon pulses), and beam splitting and normal (both low QBER). Monitoring features substantially reduce these confusions.
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/bb84_63_rf_confusion_matrix.png}
+    \captionof{figure}{Random Forest}
+    \label{fig:cm_63_rf}
+\end{minipage}
+\hfill
+\begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/bb84_63_xgboost_confusion_matrix.png}
+    \captionof{figure}{XGBoost}
+    \label{fig:cm_63_xgb}
+\end{minipage}
+\caption{BB84\_63 Confusion Matrices (Test Set)}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/bb84_63_svm_rbf_confusion_matrix.png}
+    \captionof{figure}{SVM-RBF}
+    \label{fig:cm_63_svm}
+\end{minipage}
+\caption{BB84\_63 Confusion Matrices (Test Set) -- Continued}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/bb84_monitors_rf_confusion_matrix.png}
+    \captionof{figure}{Random Forest}
+    \label{fig:cm_mon_rf}
+\end{minipage}
+\hfill
+\begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/bb84_monitors_xgboost_confusion_matrix.png}
+    \captionof{figure}{XGBoost}
+    \label{fig:cm_mon_xgb}
+\end{minipage}
+\caption{BB84\_Monitors Confusion Matrices (Test Set)}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/bb84_monitors_svm_rbf_confusion_matrix.png}
+    \captionof{figure}{SVM-RBF}
+    \label{fig:cm_mon_svm}
+\end{minipage}
+\caption{BB84\_Monitors Confusion Matrices (Test Set) -- Continued}
+\end{figure}
+
+\subsection{Cross-Validation Stability}
+\label{ssec:cv_stability}
+
+All models show low cross-validation standard deviation ($<$ 0.01 for accuracy, $<$ 0.01 for macro-F1), indicating stable performance across folds. The BB84\_Monitors experiment shows slightly lower variance (XGBoost CV std: \input{generated/bb84_mon_xgb_acc_std.tex} vs \input{generated/bb84_63_xgb_acc_std.tex}), suggesting the monitoring features provide more robust discriminative signals.
+
+\subsection{Baseline Comparison}
+\label{ssec:baseline}
+
+A simple QBER-threshold baseline (classify as attack if mean QBER $>$ threshold, optimized per class) achieves accuracy $\approx$ 0.55--0.60, significantly below all ML models. This confirms that temporal-QBER features capture information beyond a single scalar QBER.

@@ -1,0 +1,61 @@
+\section{Code Architecture Overview}
+\label{sec:code_overview}
+
+The codebase is organized into a BB84 simulator, temporal feature extraction, ML pipeline, and operational interfaces. All BB84-related code resides under \feat{src/temporal\_qber/}.
+
+\subsection{Simulator (\feat{src/temporal\_qber/simulator/})}
+\label{ssec:simulator}
+
+\begin{itemize}
+    \item \fpath{bb84.py} -- Main \feat{BB84Protocol} class orchestrating the protocol: state preparation, transmission through channel, attack application, measurement, basis sifting, key generation.
+    \item \fpath{alice.py} -- State preparation: random bits, random bases, decoy-state intensity selection, weak coherent pulse simulation.
+    \item \fpath{bob.py} -- Measurement: basis selection, detection with efficiency/dark counts, double-click/empty-gate tracking.
+    \item \fpath{channel.py} -- Quantum channel models: ideal, depolarizing, phase-flip, bit-flip, amplitude-damping, with photon loss.
+    \item \fpath{session.py} -- High-level session runner with temporal windowing configuration.
+    \item \fpath{attacks/} -- Seven attack implementations (\fpath{intercept\_resend.py}, \fpath{pns.py}, \fpath{beam\_splitting.py}, \fpath{time\_shift.py}, \fpath{trojan\_horse.py}, \fpath{quantum\_cloning.py}, \fpath{fake\_state.py}) sharing a common \feat{BaseAttack} interface.
+\end{itemize}
+
+\subsection{Temporal Feature Extraction (\feat{src/temporal\_qber/temporal/})}
+\label{ssec:temporal}
+
+\begin{itemize}
+    \item \fpath{features.py} -- Implements all 63 temporal-QBER features across 8 groups plus 5 monitoring features.
+    \item \fpath{windowing.py} -- Sliding window logic over sifted key with configurable size, stride, and minimum bits.
+    \item \fpath{qber.py} -- Core QBER calculation per window.
+\end{itemize}
+
+\subsection{ML Pipeline (\feat{src/temporal\_qber/})}
+\label{ssec:ml_pipeline}
+
+\begin{itemize}
+    \item \fpath{dataset.py} -- Data loading (QAD and BB84), feature/target preparation, train/test split, preprocessing pipeline.
+    \item \fpath{train.py} -- Model creation (RF, XGB, SVM), cross-validation training, model persistence.
+    \item \fpath{evaluate.py} -- Metrics computation (accuracy, macro-F1, precision, recall, ROC-AUC), confusion matrices, per-class F1, baseline comparisons (QBER threshold).
+    \item \fpath{explain.py} -- SHAP explanations (tree explainer for RF/XGB), feature-group ablation (8 groups).
+    \item \fpath{predict.py} -- Inference on new samples, demo prediction function.
+    \item \fpath{experiment.py} -- Experiment tracking, configuration persistence, results serialization.
+    \item \fpath{config.py} -- All constants: class names, feature columns, model hyperparameters, dataclass configs.
+\end{itemize}
+
+\subsection{Scripts}
+\label{ssec:scripts}
+
+\begin{itemize}
+    \item \feat{generate\_bb84\_dataset.py} -- Full dataset generation with multiprocessing, checkpoint/resume, live status display.
+    \item \feat{run\_bb84\_pipeline.py} -- ML training/evaluation on BB84 data (both 63 and 68 feature modes).
+    \item \feat{simulate\_bb84.py} -- Single-session BB84 simulation CLI.
+    \item \feat{extract\_temporal\_features.py} -- Feature extraction from existing session.
+    \item \feat{predict\_and\_report.py} -- Unified prediction + HTML report (random/fixed attack modes).
+    \item \feat{build\_compre\_report.py} -- This comprehensive LaTeX report generator (uses tectonic).
+\end{itemize}
+
+\subsection{Key Design Principles}
+\label{ssec:design_principles}
+
+\begin{enumerate}
+    \item \textbf{Separation of concerns}: Simulator, features, ML, and reporting are independent modules.
+    \item \textbf{Reproducibility}: All random seeds fixed at 42; experiment configurations saved as JSON.
+    \item \textbf{No data leakage}: Preprocessing fitted inside CV folds via \feat{Pipeline}; test set isolated until final evaluation.
+    \item \textbf{Per-session randomization}: Attack and channel parameters randomized per session to prevent shortcut learning.
+    \item \textbf{QAD/BB84 separation}: Distinct code paths, feature sets, class names, and result directories.
+\end{enumerate}

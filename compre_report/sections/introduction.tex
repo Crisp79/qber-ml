@@ -1,0 +1,22 @@
+\section{Introduction}
+\label{sec:introduction}
+
+Quantum Key Distribution (QKD) provides information-theoretically secure key exchange by leveraging the fundamental principles of quantum mechanics. The BB84 protocol, introduced by Bennett and Brassard in 1984, remains the most widely deployed QKD protocol. Its security relies on the fact that any eavesdropping attempt introduces detectable disturbances in the quantum channel, quantified by the Quantum Bit Error Rate (QBER).
+
+Traditional QKD security monitoring uses a simple QBER threshold: if the error rate exceeds a predefined limit (typically around 11\% for BB84 with one-way post-processing), the session is aborted. However, this approach has significant limitations. Sophisticated eavesdropping attacks can operate below the QBER threshold while still extracting partial key information. Moreover, different attacks produce distinct temporal patterns in the error sequence that a single scalar QBER value cannot capture.
+
+This project explores a machine learning approach to eavesdropping detection in BB84 QKD using temporal-QBER features. Instead of a single threshold, we extract 63 statistical and temporal features from sliding windows over the sifted key, capturing error clustering, burst patterns, spectral characteristics, basis-dependent asymmetries, and channel interactions. These features enable multi-class classification of eight attack types: normal (no eavesdropper), intercept-resend, photon number splitting (PNS), beam splitting, time-shift, Trojan horse, quantum cloning, and fake state attacks.
+
+The Quantum Attack Dataset (QAD) was used only during the initial phase to prototype the ML pipeline -- data loading, preprocessing, cross-validation, model training, and evaluation. All results presented in this report are exclusively from the BB84 temporal-QBER experiments, which constitute the core contribution.
+
+Our work makes the following contributions:
+\begin{itemize}
+    \item A complete BB84 simulator with decoy states, realistic channel models, and seven eavesdropping attack implementations.
+    \item Extraction of 63 temporal-QBER features matching the feature taxonomy from arXiv:2608.04047v1.
+    \item An extension with 5 detector-monitoring features (double-click rate, empty-gate clicks, decoy ratios) for enhanced detection.
+    \item A full ML pipeline with three classifiers (Random Forest, XGBoost, SVM-RBF), cross-validation, SHAP explanations, and feature-group ablation.
+    \item Reproduction and extension of the paper's results, demonstrating that monitoring features improve detection of low-QBER attacks.
+    \item A unified prediction and reporting interface for operational deployment.
+\end{itemize}
+
+\keywords{Quantum Key Distribution, BB84, Eavesdropping Detection, Temporal-QBER, Machine Learning, Random Forest, XGBoost, SVM}

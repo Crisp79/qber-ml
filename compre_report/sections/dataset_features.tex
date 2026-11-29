@@ -1,0 +1,78 @@
+\section{Dataset and Feature Engineering}
+\label{sec:dataset_features}
+
+This section describes the BB84 dataset generation methodology and the complete feature set used for eavesdropping detection.
+
+\subsection{BB84 Session Generation}
+\label{ssec:session_generation}
+
+Each session simulates 100,000 qubit transmissions through a quantum channel with configurable noise and an optional eavesdropper. The decoy-state source emits three intensity levels: signal ($\mu=0.5$, 70\%), weak decoy ($\nu=0.1$, 20\%), and vacuum (10\%). Only signal pulses contribute to the sifted key and temporal features.
+
+Per-session parameter randomization ensures the model learns attack signatures rather than fixed parameter values:
+\begin{itemize}
+    \item \textbf{Channel}: Type sampled from \{ideal (50\%), depolarizing (20\%), phase-flip (20\%), bit-flip (10\%)\}; noise parameters sampled from ranges (loss 0-15\%, depolarizing 0-8\%, etc.)
+    \item \textbf{Detectors}: Efficiency $\in$ [0.80, 1.00], dark count probability $\in$ [0, 0.05]
+    \item \textbf{Attack}: Each of the 7 attacks has attack-specific parameter ranges (detailed in Section~\ref{sec:attacks})
+\end{itemize}
+
+The dataset contains 3,000 sessions per class (24,000 total), balanced across 8 classes. Sessions are split 80/20 train/test with stratification, using fixed seed 42 for reproducibility.
+
+\subsection{Temporal-QBER Feature Extraction (63 Features)}
+\label{ssec:temporal_features}
+
+Features are extracted from sliding windows over the sifted key. Default window size $W=50$ bits, stride $S=50$ (non-overlapping), minimum 30 sifted bits per window for valid QBER calculation.
+
+The 63 features are organized into 8 groups matching the paper's taxonomy:
+
+\noindent
+\textbf{Group A (Statistical, 7 features):} qber\_mean, qber\_var, qber\_std, qber\_skew, qber\_kurtosis, qber\_iqr, qber\_cv. Captures central tendency and shape of the QBER distribution across windows.
+
+\noindent
+\textbf{Group B (Burst, 6 features):} spike\_density, burst\_count, burst\_mean\_duration, burst\_max\_duration, burst\_total\_duration, jump\_energy. Detects error bursts characteristic of intercept-resend and time-shift attacks.
+
+\noindent
+\textbf{Group C (Temporal Drift, 5 features):} temporal\_drift, error\_gap\_mean, error\_gap\_std, error\_gap\_cv, error\_gap\_skew. Measures slow variations in QBER over the session.
+
+\noindent
+\textbf{Group D (Error Clustering, 4 features):} consecutive\_error\_runs, max\_consecutive\_errors, error\_clustering\_coeff, instability\_index. Quantifies consecutive error runs.
+
+\noindent
+\textbf{Group E (Autocorrelation/Spectral, 9 features):} lag1\_autocorr, lag2\_autocorr, lag3\_autocorr, dft\_energy\_low, dft\_energy\_mid, dft\_energy\_high, spectral\_entropy, spectral\_centroid, spectral\_bandwidth. Analyzes frequency-domain properties of the error sequence.
+
+\noindent
+\textbf{Group F (Entropy/Complexity, 6 features):} shannon\_entropy, permutation\_entropy, sample\_entropy, hurst\_exponent, lyapunov\_exp, correlation\_dim. Measures randomness and dynamical complexity.
+
+\noindent
+\textbf{Group G (Basis-Dependent, 11 features):} qber\_rectilinear, qber\_diagonal, qber\_basis\_diff, qber\_basis\_ratio, rect\_burst\_energy, diag\_burst\_energy, basis\_asymmetry, basis\_switch\_rate, basis\_error\_corr, basis\_drift. Compares QBER and burst patterns between rectilinear and diagonal bases -- critical for detecting basis-dependent attacks like time-shift.
+
+\noindent
+\textbf{Group H (Channel Interaction, 15 features):} key\_gen\_rate, transmission\_efficiency, qber\_loss\_corr, qber\_loss\_interaction, multi\_scale\_qber\_1, multi\_scale\_qber\_2, multi\_scale\_qber\_4, multi\_scale\_qber\_8, multi\_scale\_qber\_16, multi\_scale\_qber\_32, loss\_burst\_corr, detector\_efficiency, dark\_count\_rate, afterpulse\_prob, channel\_stability, qber\_trend. Captures multi-scale QBER, key generation rate, and channel stability metrics.
+
+\subsection{Monitoring Features (5 Features -- Extension)}
+\label{ssec:monitoring_features}
+
+Five additional features extracted from Bob's raw detector data, not part of the paper's 63 features:
+
+\begin{table}[H]
+\centering
+\caption{Monitoring Features (5 features)}
+\label{tab:monitoring_features}
+\begin{tabular}{ll}
+\toprule
+\textbf{Feature} & \textbf{Description} \\
+\midrule
+double\_click\_rate & Fraction of detection windows with clicks in both detectors \\
+empty\_gate\_click\_rate & Fraction of empty gates with detector clicks \\
+decoy\_gain\_ratio & Ratio of decoy-state detection rates to expected \\
+vacuum\_yield & Detection rate for vacuum pulses (should be near zero) \\
+single\_photon\_fraction & Estimated fraction of single-photon contributions \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+These features directly measure detector anomalies: Trojan horse attacks cause elevated double-click and empty-gate rates; fake state attacks affect vacuum yield and decoy ratios. The BB84\_Monitors experiment (68 features) evaluates the impact of adding these features.
+
+\subsection{Feature Preprocessing}
+\label{ssec:preprocessing}
+
+Features are standardized (zero mean, unit variance) using \feat{StandardScaler} fitted only on the training fold within each CV iteration (via \feat{sklearn.pipeline.Pipeline}). No feature selection is applied -- all 63 or 68 features are used. Class weights are set to ``balanced'' for Random Forest and SVM; XGBoost uses sample weights derived from training label frequencies.

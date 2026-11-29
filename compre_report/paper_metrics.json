@@ -1,0 +1,102 @@
+{
+  "paper": {
+    "title": "Beyond the QBER Threshold: A Temporal QBER Based Machine Learning Framework for Multi Attack Detection in BB84 QKD",
+    "arxiv": "2608.04047v1",
+    "year": 2026,
+    "dataset": {
+      "description": "Simulated BB84 sessions with 8 attack classes",
+      "sessions_per_class": 3000,
+      "total_sessions": 24000,
+      "transmissions_per_session": 100000,
+      "window_size": 50,
+      "stride": 50
+    },
+    "features": {
+      "temporal_qber": 63,
+      "monitoring": 5,
+      "total_with_monitors": 68
+    },
+    "models": ["Random Forest", "XGBoost", "SVM-RBF"],
+    "results": {
+      "bb84_63": {
+        "random_forest": {
+          "accuracy": 0.757,
+          "accuracy_std": 0.006,
+          "macro_f1": 0.721,
+          "macro_f1_std": 0.006,
+          "macro_precision": 0.716,
+          "macro_recall": 0.721
+        },
+        "xgboost": {
+          "accuracy": 0.8801,
+          "accuracy_std": 0.0047,
+          "macro_f1": 0.8803,
+          "macro_f1_std": 0.0047,
+          "macro_precision": 0.897,
+          "macro_recall": 0.8803
+        },
+        "svm_rbf": {
+          "accuracy": 0.873,
+          "accuracy_std": 0.0054,
+          "macro_f1": 0.873,
+          "macro_f1_std": 0.0054,
+          "macro_precision": 0.874,
+          "macro_recall": 0.873
+        }
+      }
+    },
+    "per_class_f1": {
+      "normal": {
+        "random_forest": 0.907,
+        "xgboost": 0.908,
+        "svm_rbf": 0.904
+      },
+      "intercept_resend": {
+        "random_forest": 0.919,
+        "xgboost": 0.932,
+        "svm_rbf": 0.912
+      },
+      "photon_number_splitting": {
+        "random_forest": 0.893,
+        "xgboost": 0.886,
+        "svm_rbf": 0.891
+      },
+      "beam_splitting": {
+        "random_forest": 0.785,
+        "xgboost": 0.786,
+        "svm_rbf": 0.790
+      },
+      "time_shift": {
+        "random_forest": 0.849,
+        "xgboost": 0.859,
+        "svm_rbf": 0.848
+      },
+      "trojan_horse": {
+        "random_forest": 0.877,
+        "xgboost": 0.883,
+        "svm_rbf": 0.876
+      },
+      "quantum_cloning": {
+        "random_forest": 0.992,
+        "xgboost": 0.999,
+        "svm_rbf": 0.989
+      },
+      "fake_state": {
+        "random_forest": 0.887,
+        "xgboost": 0.923,
+        "svm_rbf": 0.892
+      }
+    },
+    "hardest_pairs": [
+      ["beam_splitting", "normal", "low QBER similarity"],
+      ["photon_number_splitting", "beam_splitting", "multi-photon exploitation"]
+    ],
+    "key_claims": [
+      "Temporal-QBER features outperform single QBER threshold",
+      "XGBoost achieves best overall performance on 63 features",
+      "Beam splitting and PNS are hardest to distinguish from normal",
+      "Quantum cloning is easiest to detect (near-perfect F1)"
+    ],
+    "notes": "Paper evaluates only 63 temporal-QBER features (Table III). Values reported as mean ± std over multiple runs, best-performing run shown for per-class F1. Monitoring features (+5) are our extension; bb84_monitors results have no paper baseline."
+  }
+}

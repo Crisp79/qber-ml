@@ -1,0 +1,35 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+This project has developed a complete machine learning framework for eavesdropping detection in BB84 Quantum Key Distribution, extending the temporal-QBER approach from arXiv:2608.04047v1 with detector-monitoring features and a full operational pipeline.
+
+\subsection{Summary of Contributions}
+
+\begin{enumerate}
+    \item \textbf{BB84 Simulator with 7 Attacks:} A modular, physically-motivated simulator implementing intercept-resend, PNS, beam splitting, time-shift, Trojan horse, quantum cloning, and fake state attacks with per-session parameter randomization.
+    \item \textbf{63 Temporal-QBER Features:} Complete implementation of the paper's feature taxonomy across 8 groups (statistical, burst, drift, clustering, spectral, entropy, basis-dependent, channel interaction) with configurable windowing.
+    \item \textbf{5 Monitoring Features Extension:} Detector-side features (double-click rate, empty-gate rate, decoy ratios, vacuum yield, single-photon fraction) that capture anomalies invisible to sifted-key analysis.
+    \item \textbf{Two Parallel ML Experiments:} BB84\_63 (paper reproduction) and BB84\_Monitors (extension) with identical pipeline: stratified split, 5-fold CV, 3 classifiers, SHAP, ablation.
+    \item \textbf{Reproduction and Extension:} XGBoost and SVM-RBF closely match paper results; Random Forest exceeds paper with monitoring features. Beam splitting and PNS detection improved by 17--25 percentage points F1 (XGBoost: beam splitting \input{generated/f1_bs_63_xgb.tex} $\rightarrow$ \input{generated/f1_bs_mon_xgb.tex}, PNS \input{generated/f1_pns_63_xgb.tex} $\rightarrow$ \input{generated/f1_pns_mon_xgb.tex}).
+    \item \textbf{Operational Interface:} Unified prediction + HTML reporting (\feat{predict\_and\_report.py}) with random/fixed attack modes, color-coded results, and summary statistics.
+    \item \textbf{Comprehensive Reporting:} Automated LaTeX/PDF report generation (\feat{build\_compre\_report.py}) with tectonic, dynamic tables, and embedded figures.
+\end{enumerate}
+
+\subsection{Impact of Monitoring Features}
+
+The 5 monitoring features address a fundamental limitation of sifted-key analysis: they measure the physical detection process directly, capturing Trojan horse probe light, fake state blinding, and PNS photon statistics that do not significantly alter the temporal-QBER signature. This is a practical, zero-protocol-change enhancement deployable on existing QKD hardware.
+
+\subsection{Limitations and Future Work}
+
+\begin{itemize}
+    \item \textbf{Beam splitting / PNS / normal confusion:} The fundamental indistinguishability of low-tap beam splitting from channel loss remains. Future work: phase-randomized decoy states, measurement-device-independent QKD.
+    \item \textbf{Generalization to other protocols:} Framework is BB84-specific. Extending to MDI-QKD, CV-QKD, or twin-field QKD requires new attack models and feature sets.
+    \item \textbf{Adaptive attacks:} Current attacks are static per session. Adaptive eavesdroppers that vary strategy mid-session would require sequential/online detection.
+    \item \textbf{Finite-key effects:} Analysis assumes asymptotic key rates. Finite-key corrections would affect feature distributions, especially for short sessions.
+\end{itemize}
+
+\subsection{Final Remarks}
+
+The temporal-QBER ML framework transforms eavesdropping detection from a binary threshold check into a multi-class diagnostic tool. By identifying the attack type, operators can apply targeted countermeasures: increase privacy amplification for PNS, recalibrate detector timing for time-shift, shield against Trojan horse probes. The monitoring feature extension makes this practical for real-world deployment where detector imperfections are the primary vulnerability.
+
+All code, data, and results are reproducible with fixed seeds and documented commands. The framework is ready for integration into QKD system monitoring pipelines.

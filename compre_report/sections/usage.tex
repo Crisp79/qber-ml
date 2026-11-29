@@ -1,0 +1,146 @@
+\section{Instructions to Use the Code}
+\label{sec:usage}
+
+This section provides step-by-step commands to reproduce all experiments and generate this report.
+
+\subsection{Environment Setup}
+\label{ssec:env_setup}
+
+\begin{lstlisting}[language=bash]
+# Clone repository
+git clone <repository-url>
+cd QBER-ML
+
+# Install dependencies (uses uv.lock for exact versions)
+uv sync
+\end{lstlisting}
+
+\subsection{Generate BB84 Dataset}
+\label{ssec:generate_dataset}
+
+\begin{lstlisting}[language=bash]
+# Full dataset: 24,000 sessions (3,000 per class), ~30 min
+uv run python scripts/generate_bb84_dataset.py --n-sessions-per-class 3000
+
+# Quick test: 100 sessions per class
+uv run python scripts/generate_bb84_dataset.py --n-sessions-per-class 100
+
+# Resume from checkpoint (if interrupted)
+uv run python scripts/generate_bb84_dataset.py --n-sessions-per-class 3000 --input-dir data/bb84
+
+# Parallel generation (uses multiple CPU cores)
+uv run python scripts/generate_bb84_dataset.py --n-sessions-per-class 3000 --workers 4
+\end{lstlisting}
+
+Output: \feat{data/bb84/bb84\_temporal\_dataset.csv} (63 + 5 features, 24,000 rows)
+
+\subsection{Train Models}
+\label{ssec:train_models}
+
+\begin{lstlisting}[language=bash]
+# BB84_63 experiment (63 temporal-QBER features only)
+uv run python scripts/run_bb84_pipeline.py --monitor-features False
+
+# BB84_Monitors experiment (63 + 5 monitoring features)
+uv run python scripts/run_bb84_pipeline.py --monitor-features True
+
+# Quick test with 1000 samples
+uv run python scripts/run_bb84_pipeline.py --n-samples 1000 --no-shap --no-ablation
+
+# Specific models only
+uv run python scripts/run_bb84_pipeline.py --models random_forest,xgboost
+\end{lstlisting}
+
+Outputs:
+\begin{itemize}
+    \item Models: \feat{models/bb84\_63/*.joblib}, \feat{models/bb84\_monitors/*.joblib}
+    \item Results: \feat{results/bb84\_63/evaluation\_results.json}, \feat{results/bb84\_monitors/evaluation\_results.json}
+    \item Plots: \feat{results/bb84\_63/*.png}, \feat{results/bb84\_monitors/*.png}
+\end{itemize}
+
+\subsection{Run Predictions with HTML Report}
+\label{ssec:predictions}
+
+\begin{lstlisting}[language=bash]
+# Random attack classes (default), 20 samples
+uv run python scripts/predict_and_report.py --n-samples 20
+
+# Fixed attack class (1 = intercept-resend), 10 samples
+uv run python scripts/predict_and_report.py --attack-class 1 --n-samples 10
+
+# Custom output paths
+uv run python scripts/predict_and_report.py --n-samples 50 --output results/my_preds.csv --html results/my_report.html
+
+# Attack class reference:
+# 0=normal, 1=intercept_resend, 2=photon_number_splitting, 3=beam_splitting,
+# 4=time_shift, 5=trojan_horse, 6=quantum_cloning, 7=fake_state
+\end{lstlisting}
+
+Outputs: CSV with predictions + \fpath{results/predictions.html} (color-coded table)
+
+\subsection{Generate This Comprehensive Report}
+\label{ssec:generate_report}
+
+\begin{lstlisting}[language=bash]
+# Generate PDF report (requires tectonic)
+uv run python scripts/build_compre_report.py
+
+# Custom output path
+uv run python scripts/build_compre_report.py --output ./my_comprehensive_report.pdf
+
+# Clean rebuild (regenerate figures from scratch)
+uv run python scripts/build_compre_report.py --clean
+\end{lstlisting}
+
+Output: \feat{compre\_report/generated/main.pdf}
+
+\subsection{Simulate Single BB84 Session}
+\label{ssec:single_sim}
+
+\begin{lstlisting}[language=bash]
+# Basic simulation with intercept-resend attack
+uv run python scripts/simulate_bb84.py --n-transmissions 100000 --attack-type intercept_resend
+
+# With custom channel and detector params
+uv run python scripts/simulate_bb84.py --n-transmissions 100000 --channel-type depolarizing --channel-param 0.05 --detection-efficiency 0.9 --dark-count-prob 0.01 --attack-type beam_splitting --attack-param 0.2
+
+# Using config file
+uv run python scripts/simulate_bb84.py --config configs/bb84.yaml
+\end{lstlisting}
+
+\subsection{Extract Temporal Features from Existing Session}
+\label{ssec:extract_features}
+
+\begin{lstlisting}[language=bash]
+# Extract features from a simulation session
+uv run python scripts/extract_temporal_features.py --n-transmissions 100000 --window-size 50 --stride 50
+
+# With monitoring features
+uv run python scripts/extract_temporal_features.py --monitor-features --output results/session_features.json
+\end{lstlisting}
+
+\subsection{Run Tests}
+\label{ssec:tests}
+
+\begin{lstlisting}[language=bash]
+# All tests (129 tests)
+uv run pytest
+
+# Specific modules
+uv run pytest tests/test_bb84.py -v
+uv run pytest tests/test_invariants.py -v
+uv run pytest tests/test_channel.py -v
+\end{lstlisting}
+
+\subsection{Reproduce Exact Results}
+\label{ssec:reproduce}
+
+All random seeds are fixed at 42. To reproduce exact results:
+\begin{lstlisting}[language=bash]
+uv sync --locked  # Exact package versions from uv.lock
+uv run python scripts/generate_bb84_dataset.py --n-sessions-per-class 3000
+uv run python scripts/run_bb84_pipeline.py --monitor-features False
+uv run python scripts/run_bb84_pipeline.py --monitor-features True
+\end{lstlisting}
+
+Experiment configurations are saved in \feat{results/bb84\_63/experiments/} and \feat{results/bb84\_monitors/experiments/}.

@@ -1,0 +1,73 @@
+\section{Hardest Attack Pairs Analysis}
+\label{sec:hardest_attacks}
+
+This section analyzes the most confused attack pairs -- off-diagonal entries in the confusion matrices that reveal fundamental detection challenges.
+
+\subsection{Top Confusion Pairs}
+\label{ssec:top_confusions}
+
+\begin{table}[H]
+\centering
+\caption{Top 5 Confusion Pairs (BB84\_63 XGBoost)}
+\label{tab:top_confusions}
+\begin{tabular}{llcc}
+\toprule
+\textbf{True Class} & \textbf{Predicted As} & \textbf{Count} & \textbf{Percentage} \\
+\midrule
+\input{generated/top_conf_1_true.tex} & \input{generated/top_conf_1_pred.tex} & \input{generated/top_conf_1_count.tex} & \input{generated/top_conf_1_pct.tex} \\
+\input{generated/top_conf_2_true.tex} & \input{generated/top_conf_2_pred.tex} & \input{generated/top_conf_2_count.tex} & \input{generated/top_conf_2_pct.tex} \\
+\input{generated/top_conf_3_true.tex} & \input{generated/top_conf_3_pred.tex} & \input{generated/top_conf_3_count.tex} & \input{generated/top_conf_3_pct.tex} \\
+\input{generated/top_conf_4_true.tex} & \input{generated/top_conf_4_pred.tex} & \input{generated/top_conf_4_count.tex} & \input{generated/top_conf_4_pct.tex} \\
+\input{generated/top_conf_5_true.tex} & \input{generated/top_conf_5_pred.tex} & \input{generated/top_conf_5_count.tex} & \input{generated/top_conf_5_pct.tex} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{PNS $\leftrightarrow$ Beam Splitting}
+\label{ssec:pns_bs}
+
+The dominant confusion is PNS $\rightarrow$ Beam Splitting (\input{generated/top_conf_1_count.tex} cases, \input{generated/top_conf_1_pct.tex}\%), reflecting their shared exploitation of multi-photon pulses. PNS blocks single photons while beam splitting taps a fraction of all photons, creating overlapping QBER signatures.
+
+\textbf{Monitoring features impact:} \feat{vacuum\_yield} and \feat{single\_photon\_fraction} distinguish PNS (altered photon statistics from blocked singles) from beam splitting (preserved statistics). Confusion reduced by \input{generated/pns_bs_improvement.tex} percentage points.
+
+\subsection{Beam Splitting $\leftrightarrow$ Normal}
+\label{ssec:bs_normal}
+
+Beam splitting $\rightarrow$ Normal confusion (\input{generated/conf_bs_normal_63.tex} cases, \input{generated/conf_bs_normal_pct.tex}\% of beam-splitting sessions) occurs because beam splitting introduces minimal disturbance, producing QBER statistically indistinguishable from normal channel loss.
+
+\textbf{Why monitoring features help:} The monitoring features (especially \feat{decoy\_gain\_ratio} and \feat{single\_photon\_fraction}) capture the photon-number statistics that differ between beam splitting (Eve taps multi-photon pulses) and normal loss. BB84\_Monitors reduces this confusion by \input{generated/bs_normal_improvement.tex} percentage points.
+
+\subsection{Normal $\rightarrow$ Beam Splitting}
+\label{ssec:normal_bs}
+
+Normal $\rightarrow$ Beam Splitting confusion (\input{generated/conf_normal_bs_63.tex} cases, \input{generated/conf_normal_bs_pct.tex}\% of normal sessions) occurs when normal sessions exhibit low-level fluctuations that mimic beam splitting's subtle signature.
+
+\subsection{Time-Shift $\rightarrow$ Quantum Cloning}
+\label{ssec:ts_qc}
+
+The Time-Shift $\rightarrow$ Quantum Cloning confusion (\input{generated/top_conf_4_count.tex} cases, \input{generated/top_conf_4_pct.tex}\%) occurs because strong basis-dependent disturbances from the time-shift attack overlap with the high, symmetric QBER signature of quantum cloning.
+
+\subsection{Intercept-Resend $\rightarrow$ Quantum Cloning}
+\label{ssec:ir_qc}
+
+Intercept-Resend $\rightarrow$ Quantum Cloning confusion (\input{generated/top_conf_5_count.tex} cases, \input{generated/top_conf_5_pct.tex}\%) occurs because both attacks introduce high, uniform QBER across bases (25\% error on mismatched bases for intercept-resend; symmetric cloning errors), producing overlapping signatures. Together with time-shift $\rightarrow$ quantum cloning, this high-disturbance cluster is the remaining weak spot after monitoring features are added.
+
+\subsection{Monitoring Features: Overall Impact on Hard Pairs}
+\label{ssec:monitor_impact_hard}
+
+\begin{table}[H]
+\centering
+\caption{Confusion Reduction with Monitoring Features (XGBoost)}
+\label{tab:monitor_confusion_reduction}
+\begin{tabular}{llcc}
+\toprule
+\textbf{Confusion Pair} & \textbf{BB84\_63} & \textbf{BB84\_Monitors} & \textbf{Reduction} \\
+\midrule
+PNS $\rightarrow$ Beam Splitting & \input{generated/conf_pns_bs_63.tex} & \input{generated/conf_pns_bs_mon.tex} & \input{generated/conf_pns_bs_red.tex} \\
+Beam Splitting $\rightarrow$ Normal & \input{generated/conf_bs_normal_63.tex} & \input{generated/conf_bs_normal_mon.tex} & \input{generated/conf_bs_normal_red.tex} \\
+Normal $\rightarrow$ Beam Splitting & \input{generated/conf_normal_bs_63.tex} & \input{generated/conf_normal_bs_mon.tex} & \input{generated/conf_normal_bs_red.tex} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Conclusion:} Monitoring features provide the most significant gains for the hardest, lowest-QBER attacks (PNS, beam splitting) by directly measuring detector-level photon statistics that are invisible to temporal-QBER features alone. PNS F1 improves from \input{generated/f1_pns_63_xgb.tex} to \input{generated/f1_pns_mon_xgb.tex}; beam splitting F1 improves from \input{generated/f1_bs_63_xgb.tex} to \input{generated/f1_bs_mon_xgb.tex}.

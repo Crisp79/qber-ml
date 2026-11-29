@@ -1,0 +1,131 @@
+\section{Comparison with the Paper}
+\label{sec:comparison}
+
+This section compares our BB84\_63 and BB84\_Monitors results against the reference paper (arXiv:2608.04047v1), which evaluates only the 63 temporal-QBER features.
+
+\subsection{Overall Metrics Comparison}
+\label{ssec:overall_comparison_paper}
+
+\begin{table}[H]
+\centering
+\caption{Test Accuracy Comparison: Paper vs. Our Reproduction vs. Monitors Extension}
+\label{tab:paper_comparison_acc}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Model} & \textbf{Paper (63)} & \textbf{Our BB84\_63 (63)} & \textbf{Our BB84\_Monitors (68)} \\
+\midrule
+Random Forest & \input{generated/paper_rf_acc.tex} $\pm$ \input{generated/paper_rf_acc_std.tex} & \input{generated/bb84_63_rf_acc.tex} & \input{generated/bb84_mon_rf_acc.tex} \\
+XGBoost & \input{generated/paper_xgb_acc.tex} $\pm$ \input{generated/paper_xgb_acc_std.tex} & \input{generated/bb84_63_xgb_acc.tex} & \input{generated/bb84_mon_xgb_acc.tex} \\
+SVM-RBF & \input{generated/paper_svm_acc.tex} $\pm$ \input{generated/paper_svm_acc_std.tex} & \input{generated/bb84_63_svm_acc.tex} & \input{generated/bb84_mon_svm_acc.tex} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Macro-F1 Comparison: Paper vs. Our Reproduction vs. Monitors Extension}
+\label{tab:paper_comparison_f1}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Model} & \textbf{Paper (63)} & \textbf{Our BB84\_63 (63)} & \textbf{Our BB84\_Monitors (68)} \\
+\midrule
+Random Forest & \input{generated/paper_rf_f1.tex} $\pm$ \input{generated/paper_rf_f1_std.tex} & \input{generated/bb84_63_rf_f1.tex} & \input{generated/bb84_mon_rf_f1.tex} \\
+XGBoost & \input{generated/paper_xgb_f1.tex} $\pm$ \input{generated/paper_xgb_f1_std.tex} & \input{generated/bb84_63_xgb_f1.tex} & \input{generated/bb84_mon_xgb_f1.tex} \\
+SVM-RBF & \input{generated/paper_svm_f1.tex} $\pm$ \input{generated/paper_svm_f1_std.tex} & \input{generated/bb84_63_svm_f1.tex} & \input{generated/bb84_mon_svm_f1.tex} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent
+\textbf{Analysis:}
+\begin{itemize}
+    \item \textbf{XGBoost}: Our BB84\_63 (\input{generated/bb84_63_xgb_acc.tex}) is slightly below the paper's \input{generated/paper_xgb_acc.tex} $\pm$ \input{generated/paper_xgb_acc_std.tex}. Monitoring features push accuracy to \input{generated/bb84_mon_xgb_acc.tex}.
+    \item \textbf{SVM-RBF}: Our BB84\_63 (\input{generated/bb84_63_svm_acc.tex}) is below paper (\input{generated/paper_svm_acc.tex} $\pm$ \input{generated/paper_svm_acc_std.tex}). Monitoring features improve to \input{generated/bb84_mon_svm_acc.tex}.
+    \item \textbf{Random Forest}: Large gap -- paper reports \input{generated/paper_rf_acc.tex} $\pm$ \input{generated/paper_rf_acc_std.tex}, our BB84\_63 achieves \input{generated/bb84_63_rf_acc.tex}. This suggests different RF hyperparameters. Monitoring features bring our RF to \input{generated/bb84_mon_rf_acc.tex}, exceeding the paper's XGBoost.
+\end{itemize}
+
+\subsection{Per-Class F1 Comparison}
+\label{ssec:per_class_paper}
+
+\begin{table}[H]
+\centering
+\caption{Per-Class F1: Paper (Best Run) vs. Our BB84\_63 vs. Our BB84\_Monitors (XGBoost)}
+\label{tab:per_class_paper_xgb}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Attack Class} & \textbf{Paper} & \textbf{Our BB84\_63} & \textbf{Our BB84\_Monitors} \\
+\midrule
+Normal & \input{generated/paper_f1_normal_xgb.tex} & \input{generated/f1_normal_63_xgb.tex} & \input{generated/f1_normal_mon_xgb.tex} \\
+Intercept-Resend & \input{generated/paper_f1_ir_xgb.tex} & \input{generated/f1_ir_63_xgb.tex} & \input{generated/f1_ir_mon_xgb.tex} \\
+PNS & \input{generated/paper_f1_pns_xgb.tex} & \input{generated/f1_pns_63_xgb.tex} & \input{generated/f1_pns_mon_xgb.tex} \\
+Beam Splitting & \input{generated/paper_f1_bs_xgb.tex} & \input{generated/f1_bs_63_xgb.tex} & \input{generated/f1_bs_mon_xgb.tex} \\
+Time-Shift & \input{generated/paper_f1_ts_xgb.tex} & \input{generated/f1_ts_63_xgb.tex} & \input{generated/f1_ts_mon_xgb.tex} \\
+Trojan Horse & \input{generated/paper_f1_th_xgb.tex} & \input{generated/f1_th_63_xgb.tex} & \input{generated/f1_th_mon_xgb.tex} \\
+Quantum Cloning & \input{generated/paper_f1_qc_xgb.tex} & \input{generated/f1_qc_63_xgb.tex} & \input{generated/f1_qc_mon_xgb.tex} \\
+Fake State & \input{generated/paper_f1_fs_xgb.tex} & \input{generated/f1_fs_63_xgb.tex} & \input{generated/f1_fs_mon_xgb.tex} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent
+\textbf{Key findings:}
+\begin{itemize}
+    \item Our BB84\_63 is close to the paper for most classes, but PNS (\input{generated/f1_pns_63_xgb.tex} vs \input{generated/paper_f1_pns_xgb.tex}) and beam splitting (\input{generated/f1_bs_63_xgb.tex} vs \input{generated/paper_f1_bs_xgb.tex}) show gaps.
+    \item Monitoring features dramatically improve PNS from \input{generated/f1_pns_63_xgb.tex} to \input{generated/f1_pns_mon_xgb.tex} (+ \input{generated/f1_pns_improvement.tex}\%) and beam splitting from \input{generated/f1_bs_63_xgb.tex} to \input{generated/f1_bs_mon_xgb.tex} (+ \input{generated/f1_bs_improvement.tex}\%).
+    \item Quantum cloning reaches F1 \input{generated/f1_qc_mon_xgb.tex} in our BB84\_Monitors, below the paper's \input{generated/paper_f1_qc_xgb.tex}; unlike PNS and beam splitting, it gains little from monitoring features, consistent with its already-distinctive high-QBER temporal signature.
+    \item The paper's RF per-class F1s (0.785--0.992, avg $\approx$ 0.89) seem inconsistent with the reported macro-F1 of 0.721 -- likely the paper's macro-F1 is a mean over runs while per-class values are from the best run.
+\end{itemize}
+
+\subsection{Monitoring Features: What They Add}
+\label{ssec:monitoring_contribution}
+
+The paper's framework uses only the 63 temporal-QBER features derived from the sifted key. Our extension adds 5 detector-monitoring features computed from Bob's raw detection data:
+
+\begin{table}[H]
+\centering
+\small
+\caption{Monitoring Features and Their Target Attacks}
+\label{tab:monitoring_targets}
+\begin{tabularx}{\textwidth}{lXX}
+\toprule
+\textbf{Feature} & \textbf{Physical Measurement} & \textbf{Primary Target Attacks} \\
+\midrule
+double\_click\_rate & Both detectors click simultaneously & Trojan Horse, Fake State (blinding) \\
+empty\_gate\_click\_rate & Clicks in non-signal time bins & Trojan Horse, Fake State \\
+decoy\_gain\_ratio & Decoy detection rate vs. expected & PNS, Beam Splitting \\
+vacuum\_yield & Detection rate for vacuum pulses & PNS, Fake State \\
+single\_photon\_fraction & Estimated single-photon contribution & PNS, Beam Splitting \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent
+\textbf{Why they help:} Temporal-QBER features are computed from the \textit{sifted key} (post-basis-matching). They cannot detect attacks that:
+\begin{itemize}
+    \item Do not disturb the sifted key statistics significantly (beam splitting with low tap fraction)
+    \item Exploit detector-side vulnerabilities before basis matching (Trojan horse probe light, fake state blinding)
+    \item Alter photon-number statistics without changing QBER (PNS blocking single photons)
+\end{itemize}
+
+Monitoring features measure the \textit{physical detection process} directly, capturing anomalies invisible to sifted-key analysis. This is why they disproportionately improve detection of beam splitting, PNS, Trojan horse, and fake state.
+
+\subsection{Quantitative Improvement from Monitoring Features}
+\label{ssec:monitoring_improvement_quant}
+
+\begin{table}[H]
+\centering
+\caption{Accuracy/F1 Improvement from Adding Monitoring Features}
+\label{tab:monitoring_improvement}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Model} & \textbf{$\Delta$ Accuracy} & \textbf{$\Delta$ Macro-F1} & \textbf{$\Delta$ Beam Splitting F1} & \textbf{$\Delta$ PNS F1} \\
+\midrule
+Random Forest & \input{generated/rf_acc_improvement.tex}\% & \input{generated/rf_f1_improvement.tex}\% & \input{generated/rf_bs_improvement.tex}\% & \input{generated/rf_pns_improvement.tex}\% \\
+XGBoost & \input{generated/xgb_acc_improvement.tex}\% & \input{generated/xgb_f1_improvement.tex}\% & \input{generated/xgb_bs_improvement.tex}\% & \input{generated/xgb_pns_improvement.tex}\% \\
+SVM-RBF & \input{generated/svm_acc_improvement.tex}\% & \input{generated/svm_f1_improvement.tex}\% & \input{generated/svm_bs_improvement.tex}\% & \input{generated/svm_pns_improvement.tex}\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent
+Random Forest benefits most from monitoring features (largest $\Delta$ accuracy: \input{generated/rf_acc_improvement.tex}\%), while XGBoost benefits least (\input{generated/xgb_acc_improvement.tex}\%). This is consistent with RF's ability to exploit non-linear feature interactions among the detector statistics. The improvements are in percentage points.

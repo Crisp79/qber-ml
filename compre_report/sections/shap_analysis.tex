@@ -1,0 +1,119 @@
+\section{SHAP Feature Importance Analysis}
+\label{sec:shap_analysis}
+
+SHAP (SHapley Additive exPlanations) values quantify each feature's contribution to individual predictions for tree-based models (Random Forest, XGBoost). This section presents global feature importance from the BB84\_Monitors XGBoost model (the best-performing model).
+
+\subsection{Global Feature Importance (BB84\_Monitors XGBoost)}
+\label{ssec:global_shap_mon}
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}{0.49\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/bb84_monitors_xgboost_shap_summary.png}
+    \caption{BB84\_Monitors XGBoost}
+    \label{fig:shap_mon_xgb}
+\end{minipage}
+\hfill
+\begin{minipage}{0.49\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/bb84_monitors_random_forest_shap_summary.png}
+    \caption{BB84\_Monitors Random Forest}
+    \label{fig:shap_mon_rf}
+\end{minipage}
+\caption{SHAP Summary Plots: Mean Absolute SHAP Value (BB84\_Monitors)}
+\label{fig:shap_mon_summary}
+\end{figure}
+
+The top features globally for BB84\_Monitors XGBoost are:
+\begin{enumerate}
+    \item \feat{double\_click\_rate} -- Detector double-click rate (monitoring feature)
+    \item \feat{spectral\_bandwidth} -- Frequency-domain spread of error sequence
+    \item \feat{detector\_efficiency} -- Effective detector efficiency
+    \item \feat{qber\_rectilinear} -- Mean QBER in rectilinear basis
+    \item \feat{rect\_burst\_energy} -- Burst energy in rectilinear basis
+\end{enumerate}
+
+For Random Forest, the top features differ:
+\begin{enumerate}
+    \item \feat{spectral\_bandwidth}
+    \item \feat{double\_click\_rate}
+    \item \feat{vacuum\_yield}
+    \item \feat{rect\_burst\_energy}
+    \item \feat{decoy\_gain\_ratio}
+\end{enumerate}
+
+Notably, monitoring features rank in the top 5 for both models (\feat{double\_click\_rate} is \#1 for XGBoost; \feat{double\_click\_rate}, \feat{vacuum\_yield}, and \feat{decoy\_gain\_ratio} are top-5 for Random Forest), confirming their importance for detector-side attacks.
+
+\subsection{Global Feature Importance (BB84\_63 XGBoost)}
+\label{ssec:global_shap_63}
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}{0.49\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/bb84_63_xgboost_shap_summary.png}
+    \caption{BB84\_63 XGBoost}
+    \label{fig:shap_63_xgb}
+\end{minipage}
+\hfill
+\begin{minipage}{0.49\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/bb84_63_random_forest_shap_summary.png}
+    \caption{BB84\_63 Random Forest}
+    \label{fig:shap_63_rf}
+\end{minipage}
+\caption{SHAP Summary Plots (BB84\_63)}
+\label{fig:shap_63_summary}
+\end{figure}
+
+Without monitoring features, the top features for BB84\_63 XGBoost are:
+\begin{enumerate}
+    \item \feat{spectral\_bandwidth}
+    \item \feat{max\_consecutive\_errors}
+    \item \feat{rect\_burst\_energy}
+    \item \feat{jump\_energy}
+    \item \feat{qber\_rectilinear}
+\end{enumerate}
+
+The addition of monitoring features shifts importance toward detector-level statistics for XGBoost, while Random Forest maintains more temporal-QBER features in its top ranks.
+
+\subsection{Top 5 Global Features per Model (BB84\_Monitors)}
+\label{ssec:per_model_shap}
+
+\begin{table}[H]
+\centering
+\caption{Top 5 SHAP Features per Model (BB84\_Monitors)}
+\label{tab:per_model_shap}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Rank} & \textbf{RF} & \textbf{XGBoost} \\
+\midrule
+1 & \input{generated/shap_rf_1.tex} & \input{generated/shap_xgb_1.tex} \\
+2 & \input{generated/shap_rf_2.tex} & \input{generated/shap_xgb_2.tex} \\
+3 & \input{generated/shap_rf_3.tex} & \input{generated/shap_xgb_3.tex} \\
+4 & \input{generated/shap_rf_4.tex} & \input{generated/shap_xgb_4.tex} \\
+5 & \input{generated/shap_rf_5.tex} & \input{generated/shap_xgb_5.tex} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent
+\textbf{Note:} The table above shows global top features (mean absolute SHAP, averaged across classes); the two tree models rank features differently -- XGBoost leads with the \feat{double\_click\_rate} monitoring feature, while Random Forest leads with \feat{spectral\_bandwidth} but also ranks three monitoring features in its top 5. SVM-RBF does not support native SHAP explanations with the current pipeline.
+
+\subsection{SHAP Beeswarm Plot}
+\label{ssec:shap_beeswarm}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\linewidth]{figures/bb84_monitors_xgboost_shap_beeswarm.png}
+\caption{SHAP Beeswarm Plot (BB84\_Monitors XGBoost) -- Feature Values vs. SHAP Impact}
+\label{fig:shap_beeswarm}
+\end{figure}
+
+The beeswarm plot shows feature value distributions and their directional impact on model output. High \feat{spectral\_bandwidth} values push predictions toward attacks with irregular error patterns (quantum cloning, time-shift). High \feat{rect\_burst\_energy} pushes toward basis-dependent attacks (time-shift, fake state). High \feat{double\_click\_rate} pushes toward Trojan horse. Low \feat{single\_photon\_fraction} pushes toward PNS.
+
+\subsection{Per-Class SHAP Analysis}
+\label{ssec:per_class_shap_note}
+
+The current pipeline computes global SHAP importance (averaged across classes). Per-class SHAP importance requires a different aggregation (mean absolute SHAP per class) which is not currently saved. The summary plots above show class-wise bar plots for the top features.

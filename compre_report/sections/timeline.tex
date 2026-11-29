@@ -1,0 +1,64 @@
+\section{Project Timeline}
+\label{sec:timeline}
+
+The project evolved through eight distinct phases, each building upon the previous to deliver a complete eavesdropping detection framework for BB84 QKD.
+
+\begin{table}[H]
+\centering
+\caption{Project Development Phases}
+\label{tab:timeline}
+\begin{tabularx}{\textwidth}{c >{\raggedright\arraybackslash}p{4.5cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Phase} & \textbf{Milestone} & \textbf{Key Deliverables} \\
+\midrule
+1 & ML Pipeline Prototype on QAD (Quantum Attack Dataset) & Data loading, preprocessing, stratified split, 5-fold CV, 3 models (RF, XGB, SVM), evaluation, SHAP, ablation \\
+\midrule
+2 & BB84 Simulator Core & Protocol implementation, basis sifting, decoy states (3-intensity), Ideal/depolarizing/phase-flip/bit-flip channels, photon loss \\
+\midrule
+3 & Eavesdropping Attacks (7) & Intercept-resend (full/partial), PNS with storage, Beam splitting, Time-shift (+intercept), Trojan horse (active), Quantum cloning (4 types), Fake state (3 subtypes) \\
+\midrule
+4 & Temporal-QBER Feature Extraction & 63 features across 8 groups, sliding window (W=50, stride=50), Basis-specific, multi-scale, spectral, entropy, clustering \\
+\midrule
+5 & Monitoring Features Extension & 5 detector-side features: double-click rate, empty-gate clicks, Decoy gain ratio, vacuum yield, single-photon fraction \\
+\midrule
+6 & Full ML Pipeline Integration & BB84\_63 (63 features) and BB84\_Monitors (68 features) experiments, Stratified sampling, per-session parameter randomization \\
+\midrule
+7 & Explainability \& Analysis & SHAP beeswarm/summary plots, feature-group ablation (8 groups), Per-class F1, confusion matrices, ROC curves \\
+\midrule
+8 & Operational Interface & Unified prediction + HTML report script, random/fixed attack modes, Comprehensive LaTeX report generator (this document) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent
+\textbf{Phase 1 -- QAD Pipeline (Prototype Only).} The Quantum Attack Dataset provided a labeled dataset of quantum circuit executions with 8 attack classes. We built a complete ML pipeline: data loading with balanced/unbalanced variants, feature engineering (45 features), train/test split, 5-fold cross-validation, three classifiers (Random Forest, XGBoost, SVM-RBF), evaluation metrics (accuracy, macro-F1, ROC-AUC), SHAP feature importance, and feature-group ablation. This phase validated the pipeline architecture but \textit{no QAD results appear in this report} -- it served only to develop the methodology later applied to BB84.
+
+\noindent
+\textbf{Phase 2 -- BB84 Simulator.} Implemented the full BB84 protocol with decoy-state sources (signal $\mu=0.5$, weak decoy $\nu=0.1$, vacuum). Alice and Bob randomly choose rectilinear/diagonal bases. Channel models include ideal, depolarizing, phase-flip, bit-flip, and amplitude-damping with configurable loss. Bob's detectors have configurable efficiency and dark count probability.
+
+\noindent
+\textbf{Phase 3 -- Attack Implementations.} Seven eavesdropping attacks were implemented as modular classes inheriting from a base attack interface, each with randomized parameters per session to prevent shortcut learning:
+\begin{itemize}
+    \item \textit{Intercept-Resend}: Eve measures and resends each qubit (full or partial interception probability).
+    \item \textit{PNS}: Eve blocks single-photon pulses from weak coherent pulses, stores multi-photon pulses.
+    \item \textit{Beam Splitting}: Eve taps a fraction of each pulse via a beamsplitter.
+    \item \textit{Time-Shift}: Eve exploits detector efficiency mismatch by shifting pulse arrival time.
+    \item \textit{Trojan Horse}: Eve sends bright probe pulses into Alice/Bob's apparatus to infer basis.
+    \item \textit{Quantum Cloning}: Eve uses optimal cloning machines (universal, phase-covariant, state-dependent, asymmetric).
+    \item \textit{Fake State}: Eve sends tailored states exploiting detector mismatches, blinding, or wavelength shifts.
+\end{itemize}
+
+\noindent
+\textbf{Phase 4 -- Temporal-QBER Features.} Implemented the 63 features from the paper across 8 groups: statistical moments (7), burst analysis (6), temporal drift (5), error clustering (4), autocorrelation/spectral (9), entropy/complexity (6), basis-dependent (11), channel interaction (15). Sliding window over sifted key with configurable window size and stride.
+
+\noindent
+\textbf{Phase 5 -- Monitoring Features.} Added 5 detector-side features not in the original paper: double-click rate, empty-gate click rate, decoy gain ratio, vacuum yield, single-photon fraction. These directly measure detector anomalies caused by certain attacks (especially Trojan horse and fake state).
+
+\noindent
+\textbf{Phase 6 -- ML Pipeline Integration.} Two parallel experiments: BB84\_63 (paper's 63 features) and BB84\_Monitors (63 + 5 monitoring features). Dataset generation with 3,000 sessions per class (24,000 total), per-session parameter randomization, stratified train/test split, 5-fold CV, model training with fixed seeds.
+
+\noindent
+\textbf{Phase 7 -- Explainability.} SHAP values for tree-based models (global beeswarm, per-class), feature-group ablation measuring accuracy/F1 drop when each of the 8 groups is removed.
+
+\noindent
+\textbf{Phase 8 -- Operational Interface.} \feat{predict\_and\_report.py} runs simulations with random or fixed attack classes, predicts with all 6 models, generates color-coded HTML report. \feat{build\_compre\_report.py} compiles this comprehensive LaTeX report with tectonic.

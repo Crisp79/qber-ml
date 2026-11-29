@@ -1,0 +1,36 @@
+\section{Eavesdropping Attack Descriptions}
+\label{sec:attacks}
+
+This section describes the seven eavesdropping attacks implemented in the simulator, plus the normal (no-eavesdropper) class. Each attack is implemented with per-session parameter randomization to ensure the ML models learn generalizable attack signatures rather than fixed parameter values.
+
+\subsection{Normal (No Eavesdropper)}
+\label{ssec:normal}
+The baseline class with no active eavesdropping. Only channel noise (loss, depolarizing, phase-flip, bit-flip) and detector imperfections (efficiency $<$ 1, dark counts) contribute to the QBER. This class establishes the natural error distribution against which attacks are detected. Sessions exhibit low, stationary QBER with Poisson-like error statistics.
+
+\subsection{Intercept-Resend}
+\label{ssec:intercept_resend}
+Eve measures each incoming qubit in a randomly chosen basis (rectilinear or diagonal) and resends a new qubit in the measured state. With probability $p_z \in [0.4, 0.6]$ she biases toward the rectilinear basis. In the partial intercept-resend variant (30\% of sessions), Eve only intercepts a fraction $\in [0.3, 1.0]$ of qubits. This attack introduces a characteristic 25\% QBER when Eve's basis mismatches Bob's, with error bursts when consecutive qubits are intercepted. Intercept-resend is the canonical eavesdropping strategy against BB84, described in the original protocol proposal (Bennett and Brassard, 1984); its place in the practical-attack taxonomy is reviewed by Scarani et al. (2009).
+
+\subsection{Photon Number Splitting (PNS)}
+\label{ssec:pns}
+Exploits the multi-photon component of weak coherent pulses. Eve uses a photon-number-resolving measurement to block single-photon pulses (which are secure) and store one photon from multi-photon pulses, forwarding the rest to Bob. The block probability for single-photon pulses is sampled per session from [0.2, 0.7]. This attack produces low overall QBER but creates distinctive temporal patterns: missing single-photon pulses reduce the key rate and alter the decoy-state statistics, visible in the monitoring features. The attack was formalized by Brassard et al. (2000), who showed the vulnerability of weak-coherent-pulse QKD to photon-number splitting; decoy-state countermeasures were proposed by Lo, Ma and Chen (2005) and Wang (2005).
+
+\subsection{Beam Splitting}
+\label{ssec:beam_splitting}
+Eve taps a fraction of each pulse using a beamsplitter with reflection coefficient $\in [0.15, 0.30]$ (lower values are indistinguishable from channel loss). She measures the tapped portion in a random basis. This attack introduces minimal QBER since most photons reach Bob undisturbed, but creates subtle basis-dependent asymmetries and reduces the effective channel transmission. It is one of the hardest attacks to detect due to its low disturbance. Beam-splitting (tapping) attacks on weak coherent pulses are analyzed alongside PNS in Brassard et al. (2000); see also the review by Scarani et al. (2009).
+
+\subsection{Time-Shift}
+\label{ssec:time_shift}
+Eve exploits detector efficiency mismatch by shifting pulse arrival times. Bob's two detectors have Gaussian efficiency curves with different peak times (separation $\in [0.15, 0.35]$ ns) and widths $\in [0.25, 0.50]$ ns. Eve applies a time shift $\in [0.05, 0.20]$ ns, causing basis-dependent detection efficiency variations. In the combined time-shift + intercept-resend variant, Eve also intercepts a fraction of pulses. This attack creates strong basis-dependent QBER asymmetries (Group G features). The time-shift attack was demonstrated experimentally against a practical QKD system by Zhao et al. (2008).
+
+\subsection{Trojan Horse}
+\label{ssec:trojan_horse}
+Eve injects bright probe pulses into Alice's or Bob's apparatus through the quantum channel. The probe reflects off internal components (back-reflection coefficient $\in [10^{-6}, 10^{-3}]$) and returns to Eve, revealing basis choices (inference probability $\in [0.7, 0.95]$). Probe photons leaking into Bob's detectors cause elevated double-click and empty-gate rates (monitoring features). Detector saturation probability $\in [0, 0.02]$ and probe-click probability $\in [0.02, 0.18]$ are randomized per session. Trojan-horse attacks on practical QKD systems are analyzed by Gisin et al. (2006).
+
+\subsection{Quantum Cloning}
+\label{ssec:quantum_cloning}
+Eve uses an optimal quantum cloning machine to create approximate copies of the qubit. Four cloning types are sampled per session: universal (40\%), phase-covariant (30\%), state-dependent (20\%), asymmetric (10\%). Universal cloning introduces symmetric errors in both bases; phase-covariant cloning is optimized for known bases; state-dependent cloning targets specific states; asymmetric cloning produces unequal clone fidelities. This attack produces high, distinctive QBER with near-perfect detectability. Optimal universal cloning machines were introduced by Bu\v{z}ek and Hillery (1996), building on the no-cloning theorem of Wootters and Zurek (1982).
+
+\subsection{Fake State}
+\label{ssec:fake_state}
+Eve sends tailored quantum states to exploit detector vulnerabilities. Three subtypes: (1) \textit{Phase remapped} -- Eve shifts the phase of states by $\in [0.6, \pi]$ radians; (2) \textit{Detector mismatch} -- Exploits efficiency imbalance between Bob's detectors (residual efficiency $\in [0, 0.3]$); (3) \textit{Blinding} -- Sends bright light to force detectors into linear mode, then controls clicks with tailored pulses. Multi-photon probability $\in [0, 0.3]$ and wavelength shift $\in [0, 10]$ nm add variability. This attack targets detector-side vulnerabilities directly visible in monitoring features. Phase-remapping fake states were proposed by Fung et al. (2007); detector-blinding fake states, which force detectors into linear mode, were demonstrated against commercial systems by Lydersen et al. (2010).

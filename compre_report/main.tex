@@ -1,0 +1,233 @@
+\documentclass[a4paper,11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{siunitx}
+\usepackage{xurl}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{makecell}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cleveref}
+
+\sisetup{detect-all, group-separator={,}}
+
+\setlength{\emergencystretch}{3em}
+
+% Allow line breaks after underscores in \texttt
+\renewcommand{\_}{\textunderscore\allowbreak{}}
+
+% Convenience macros
+\newcommand{\feat}[1]{\texttt{#1}}
+\newcommand{\fpath}[1]{\path{#1}}
+
+\captionsetup[subfigure]{font=small, justification=centering}
+
+\hypersetup{
+    pdfauthor={QBER-ML Project},
+    pdftitle={Eavesdropping Detection in Quantum Communication: A Temporal-QBER Machine Learning Framework for BB84},
+    pdfsubject={Machine Learning for Quantum Attack Detection}
+}
+
+\definecolor{codegray}{gray}{0.95}
+\lstset{
+    backgroundcolor=\color{codegray},
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    breakatwhitespace=false,
+    columns=fullflexible,
+    keepspaces=true,
+    frame=single,
+    rulecolor=\color{gray!50},
+    backgroundcolor=\color{gray!5},
+    breakindent=2em,
+    postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space},
+    xleftmargin=1em,
+    xrightmargin=1em,
+    tabsize=4,
+    numbers=left,
+    numberstyle=\tiny,
+}
+
+\title{QBER Error Detection using ML Models}
+\author{QBER-ML Project}
+\date{\today}
+\providecommand{\keywords}[1]{%
+  \par\smallskip
+  \noindent\textbf{Keywords: }#1\par
+}
+\begin{document}
+
+\begin{titlepage}
+\centering
+{\fontsize{40}{48}\selectfont \textbf{A Project Report for Eavesdropping Detection in Quantum Communication}}\\[1cm]
+\includegraphics[width=0.4\textwidth]{figures/bits_logo.png}\\[1cm]
+{\Large Birla Institute Of Technology and Science Pilani\\ Hyderabad Campus}\\[1cm]
+{\Large \textbf{Design Oriented Project \\(CS F376)}}\\[0.5cm]
+
+{\large Under the supervision of\\ \textbf{Prof. Nikumani Choudhury}}\\[1.5cm]
+
+\begin{tabular}{|c|c|c|}
+\hline
+\textbf{Sr No.} & \textbf{Name} & \textbf{ID Number} \\
+\hline
+1 & ALBERT SEBASTIAN & 2023A7PS0118H \\
+\hline
+2 & AKSHITH VUPPALA & 2023A7PS0032H \\
+\hline
+3 & MAHIMA NANDANA KUNADHARAJU & 2023B4A70660H \\
+\hline
+\end{tabular}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\input{sections/introduction}
+\newpage
+\input{sections/timeline}
+\newpage
+\input{sections/dataset_features}
+\newpage
+\input{sections/code_overview}
+\newpage
+\input{sections/attacks}
+\newpage
+\input{sections/results}
+\newpage
+\input{sections/hardest_attacks}
+\newpage
+\input{sections/shap_analysis}
+\newpage
+\input{sections/comparison}
+\newpage
+\input{sections/findings}
+\newpage
+\input{sections/usage}
+\newpage
+\input{sections/conclusion}
+
+\appendix
+\section{Reproducibility}
+\label{app:reproducibility}
+
+\subsection{Package Versions}
+\begin{itemize}
+    \item Python 3.12.13
+    \item NumPy 2.5.4
+    \item Pandas 3.1.0
+    \item scikit-learn 1.9.1
+    \item XGBoost 3.4.1
+    \item SHAP 0.54.1
+    \item Matplotlib 3.11.2
+    \item Seaborn 0.13.2
+    \item Joblib 1.6.0
+    \item SciPy 1.18.1
+\end{itemize}
+
+\subsection{Experiment Configuration}
+\begin{itemize}
+    \item Dataset: BB84 simulated, 24,000 sessions (3,000 per class for 8 classes)
+    \item Features: 63 temporal-QBER (paper) + 5 monitoring (extension) = 68 total
+    \item Train/Test: 80/20 stratified, random\_state=42
+    \item CV: 5-fold stratified on training split only, random\_state=42
+    \item Class weights: balanced (Random Forest, SVM); sample weights for XGBoost
+    \item Random Forest: 200 estimators, max\_depth=20
+    \item XGBoost: 200 estimators, max\_depth=10, lr=0.1, sample weights from training labels
+    \item SVM-RBF: C=1.0, gamma=scale, probability=True, class\_weight=balanced
+    \item Transmissions per session: 100,000
+    \item Window size: 50 bits, Stride: 50 bits
+    \item Channel noise: loss 0-15\%, depolarizing 0-8\%, phase flip 0-8\%, bit flip 0-8\%
+    \item Detection efficiency: 80-100\%, Dark count probability: 0-5\%
+\end{itemize}
+
+\subsection{Saved Artifacts}
+\begin{itemize}
+    \item BB84\_63 Models: \texttt{models/bb84\_63/*.joblib}
+    \item BB84\_Monitors Models: \texttt{models/bb84\_monitors/*.joblib}
+    \item Preprocessing: \texttt{models/bb84\_63/preprocessing.joblib}, \texttt{models/bb84\_monitors/preprocessing.joblib}
+    \item Class names: \texttt{models/bb84\_63/class\_names.joblib}, \texttt{models/bb84\_monitors/class\_names.joblib}
+    \item Evaluation: \texttt{results/bb84\_63/evaluation\_results.json}, \texttt{results/bb84\_monitors/evaluation\_results.json}
+    \item Plots: \texttt{results/bb84\_63/*.png}, \texttt{results/bb84\_monitors/*.png}
+    \item SHAP results: \texttt{results/bb84\_63/*\_shap\_results.json}, \texttt{results/bb84\_monitors/*\_shap\_results.json}
+    \item Ablation results: \texttt{results/bb84\_63/*\_ablation.png}, \texttt{results/bb84\_monitors/*\_ablation.png}
+\end{itemize}
+
+\subsection{Commands to Reproduce}
+\begin{lstlisting}[language=bash]
+# Generate BB84 dataset (24,000 sessions)
+uv run python scripts/generate_bb84_dataset.py --n-sessions-per-class 3000
+
+# Train BB84_63 models (63 features)
+uv run python scripts/run_bb84_pipeline.py --monitor-features False
+
+# Train BB84_Monitors models (68 features)
+uv run python scripts/run_bb84_pipeline.py --monitor-features True
+
+# Run predictions with HTML report
+uv run python scripts/predict_and_report.py --n-samples 20
+
+# Generate this comprehensive report
+uv run python scripts/build_compre_report.py
+\end{lstlisting}
+
+\clearpage
+\section*{References}
+\addcontentsline{toc}{section}{References}
+
+\begin{enumerate}
+\item \textbf{Bennett, C. H.} and \textbf{Brassard, G.} (1984). Quantum cryptography: Public key distribution and coin tossing. \textit{Proceedings of IEEE International Conference on Computers, Systems and Signal Processing}, 175--179.
+
+\item \textbf{Shor, P. W.} and \textbf{Preskill, J.} (2000). Simple proof of security of the BB84 quantum key distribution protocol. \textit{Physical Review Letters}, 85(2):441--444.
+
+\item \textbf{Reference Paper} (2026). Beyond the QBER Threshold: A Temporal QBER Based Machine Learning Framework for Multi Attack Detection in BB84 QKD. \textit{arXiv preprint arXiv:2608.04047v1}.
+
+\item \textbf{Udugahapattuwa, P.}, \textbf{de Alwis, C.},
+\textbf{Wijewardane, U.}, and \textbf{Liyanage, M.} (2026).
+A Comprehensive Quantum Attack Dataset (QAD).
+\textit{Kaggle}. DOI: \href{https://doi.org/10.34740/kaggle/ds/9778273}
+{10.34740/kaggle/ds/9778273}.
+URL: \href{https://www.kaggle.com/datasets/dpdu1995/a-comprehensive-quantum-attack-dataset-qad}
+{Kaggle dataset page}.
+
+\item \textbf{Pedregosa, F.}, \textbf{Varoquaux, G.}, \textbf{Gramfort, A.}, et al. (2011). scikit-learn: Machine Learning in Python. \textit{Journal of Machine Learning Research}, 12:2825--2830.
+
+\item \textbf{Chen, T.} and \textbf{Guestrin, C.} (2016). XGBoost: A Scalable Tree Boosting System. \textit{Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining}, 785--794.
+
+\item \textbf{Lundberg, S. M.} and \textbf{Lee, S.-I.} (2017). A Unified Approach to Interpreting Model Predictions. \textit{Advances in Neural Information Processing Systems}, 30:4765--4774.
+
+\item \textbf{Wootters, W. K.} and \textbf{Zurek, W. H.} (1982). A single quantum cannot be cloned. \textit{Nature}, 299(5886):802--803.
+
+\item \textbf{Bu\v{z}ek, V.} and \textbf{Hillery, M.} (1996). Quantum copying: Beyond the no-cloning theorem. \textit{Physical Review A}, 54:1844--1852.
+
+\item \textbf{Brassard, G.}, \textbf{L\"utkenhaus, N.}, \textbf{Mor, T.}, and \textbf{Sanders, B. C.} (2000). Limitations on practical quantum cryptography. \textit{Physical Review Letters}, 85:1330--1333.
+
+\item \textbf{Lo, H.-K.}, \textbf{Ma, X.}, and \textbf{Chen, K.} (2005). Decoy state quantum key distribution. \textit{Physical Review Letters}, 94:230504.
+
+\item \textbf{Wang, X.-B.} (2005). Beating the photon-number-splitting attack in practical quantum cryptography with weak laser pulses. \textit{Physical Review Letters}, 94:230503.
+
+\item \textbf{Gisin, N.}, \textbf{Fasel, S.}, \textbf{Kraus, B.}, \textbf{Zbinden, H.}, and \textbf{Ribordy, G.} (2006). Trojan-horse attacks on quantum-key-distribution systems. \textit{Physical Review A}, 73:022320.
+
+\item \textbf{Fung, C.-H. F.}, \textbf{Qi, B.}, \textbf{Tamaki, K.}, and \textbf{Lo, H.-K.} (2007). Phase-remapping attack in practical quantum-key-distribution systems. \textit{Physical Review A}, 75:032314.
+
+\item \textbf{Zhao, Y.}, \textbf{Fung, C.-H. F.}, \textbf{Qi, B.}, \textbf{Chen, C.}, and \textbf{Lo, H.-K.} (2008). Quantum hacking: Experimental demonstration of time-shift attack against practical quantum-key-distribution systems. \textit{Physical Review A}, 78:042333.
+
+\item \textbf{Scarani, V.}, \textbf{Bechmann-Pasquinucci, H.}, \textbf{Cerf, N. J.}, \textbf{Du\v{s}ek, M.}, \textbf{L\"utkenhaus, N.}, and \textbf{Peev, M.} (2009). The security of practical quantum key distribution. \textit{Reviews of Modern Physics}, 81:1301--1350.
+
+\item \textbf{Lydersen, L.}, \textbf{Wiechers, C.}, \textbf{Wittmann, C.}, \textbf{Elser, D.}, \textbf{Skaar, J.}, and \textbf{Makarov, V.} (2010). Hacking commercial quantum cryptography systems by tailored bright illumination. \textit{Nature Photonics}, 4:686--689.
+\end{enumerate}
+
+\end{document}
