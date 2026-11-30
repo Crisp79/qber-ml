@@ -1,0 +1,218 @@
+{
+  "config": {
+    "experiment_id": "bb84_20261119_180952",
+    "timestamp": "2026-11-19T18:10:14.605088",
+    "git_commit": "e566b521",
+    "dataset_name": "QAD",
+    "dataset_variant": "balanced",
+    "n_samples": 24000,
+    "n_features": 63,
+    "class_distribution": {
+      "normal": 3000,
+      "intercept_resend": 3000,
+      "photon_number_splitting": 3000,
+      "beam_splitting": 3000,
+      "time_shift": 3000,
+      "trojan_horse": 3000,
+      "quantum_cloning": 3000,
+      "fake_state": 3000
+    },
+    "train_test_split": {
+      "test_size": 0.2,
+      "stratified": true
+    },
+    "cv_config": {
+      "folds": 5,
+      "shuffle": true
+    },
+    "random_seeds": {
+      "data_split": 42,
+      "models": 42,
+      "cv": 42
+    },
+    "model_hyperparameters": {
+      "test_size": 0.2,
+      "cv_folds": 5,
+      "random_state": 42,
+      "n_jobs": -1,
+      "rf_n_estimators": 200,
+      "rf_max_depth": 20,
+      "xgb_n_estimators": 200,
+      "xgb_max_depth": 10,
+      "xgb_learning_rate": 0.1,
+      "svm_C": 1.0,
+      "svm_gamma": "scale",
+      "show_progress": true,
+      "log_level": "INFO"
+    },
+    "models": [
+      "random_forest",
+      "xgboost"
+    ]
+  },
+  "models": {
+    "random_forest": {
+      "model_name": "random_forest",
+      "train_time": 0.6973049640655518,
+      "eval_time": 0.13374805450439453,
+      "test_accuracy": 0.6216666666666667,
+      "cv_results": {},
+      "fold_metrics": [],
+      "aggregate_metrics": {
+        "accuracy": 0,
+        "macro_f1": 0
+      },
+      "model_path": "models/bb84/random_forest.joblib",
+      "plots": [
+        "results/bb84/random_forest_confusion_matrix.png",
+        "results/bb84/random_forest_per_class_f1.png",
+        "results/bb84/random_forest_shap_summary.png"
+      ],
+      "shap_results": {
+        "top_features": [
+          [
+            "rect_burst_energy",
+            0.010314356880167547
+          ],
+          [
+            "shannon_entropy",
+            0.010289425673596848
+          ],
+          [
+            "dft_energy_high",
+            0.010224220056012064
+          ],
+          [
+            "spectral_entropy",
+            0.00865616670912244
+          ],
+          [
+            "spectral_bandwidth",
+            0.008569667993217945
+          ],
+          [
+            "multi_scale_qber_8",
+            0.00834919976821521
+          ],
+          [
+            "diag_burst_energy",
+            0.00819251955691202
+          ],
+          [
+            "spectral_centroid",
+            0.008150084278605784
+          ],
+          [
+            "channel_stability",
+            0.007832919020468778
+          ],
+          [
+            "consecutive_error_runs",
+            0.007492851232158666
+          ]
+        ],
+        "n_features": 63
+      },
+      "ablation_results": {
+        "baseline_accuracy": 0.6258333333333334,
+        "baseline_f1": 0.5872408379799765,
+        "groups": [
+          "A_statistical",
+          "B_burst",
+          "C_temporal_drift",
+          "D_error_clustering",
+          "E_autocorr_spectral",
+          "F_entropy_complexity",
+          "G_basis_dependent",
+          "H_channel_interaction"
+        ]
+      },
+      "status": "completed",
+      "error": null
+    },
+    "xgboost": {
+      "model_name": "xgboost",
+      "train_time": 3.209611415863037,
+      "eval_time": 0.04908394813537598,
+      "test_accuracy": 0.6245833333333334,
+      "cv_results": {},
+      "fold_metrics": [],
+      "aggregate_metrics": {
+        "accuracy": 0,
+        "macro_f1": 0
+      },
+      "model_path": "models/bb84/xgboost.joblib",
+      "plots": [
+        "results/bb84/xgboost_confusion_matrix.png",
+        "results/bb84/xgboost_per_class_f1.png",
+        "results/bb84/xgboost_shap_summary.png"
+      ],
+      "shap_results": {
+        "top_features": [
+          [
+            "qber_iqr",
+            2.4638071060180664
+          ],
+          [
+            "rect_burst_energy",
+            0.868552565574646
+          ],
+          [
+            "sample_entropy",
+            0.6887148022651672
+          ],
+          [
+            "qber_mean",
+            0.5719077587127686
+          ],
+          [
+            "error_gap_mean",
+            0.3857801556587219
+          ],
+          [
+            "multi_scale_qber_2",
+            0.22065214812755585
+          ],
+          [
+            "qber_cv",
+            0.20537476241588593
+          ],
+          [
+            "qber_rectilinear",
+            0.18904851377010345
+          ],
+          [
+            "dft_energy_mid",
+            0.13821110129356384
+          ],
+          [
+            "dft_energy_low",
+            0.13042289018630981
+          ]
+        ],
+        "n_features": 63
+      },
+      "ablation_results": {
+        "baseline_accuracy": 0.6266666666666667,
+        "baseline_f1": 0.6265449234794842,
+        "groups": [
+          "A_statistical",
+          "B_burst",
+          "C_temporal_drift",
+          "D_error_clustering",
+          "E_autocorr_spectral",
+          "F_entropy_complexity",
+          "G_basis_dependent",
+          "H_channel_interaction"
+        ]
+      },
+      "status": "completed",
+      "error": null
+    }
+  },
+  "baselines": {},
+  "total_duration": 0.0,
+  "status": "completed",
+  "error": null,
+  "completed_at": null
+}

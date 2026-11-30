@@ -1,0 +1,102 @@
+{
+  "config": {
+    "experiment_id": "bb84_20261118_233858",
+    "timestamp": "2026-11-18T23:39:27.301120",
+    "git_commit": "ee947900",
+    "dataset_name": "QAD",
+    "dataset_variant": "balanced",
+    "n_samples": 24000,
+    "n_features": 63,
+    "class_distribution": {
+      "normal": 3000,
+      "intercept_resend": 3000,
+      "photon_number_splitting": 3000,
+      "beam_splitting": 3000,
+      "time_shift": 3000,
+      "trojan_horse": 3000,
+      "quantum_cloning": 3000,
+      "fake_state": 3000
+    },
+    "train_test_split": {
+      "test_size": 0.2,
+      "stratified": true
+    },
+    "cv_config": {
+      "folds": 5,
+      "shuffle": true
+    },
+    "random_seeds": {
+      "data_split": 42,
+      "models": 42,
+      "cv": 42
+    },
+    "model_hyperparameters": {
+      "test_size": 0.2,
+      "cv_folds": 5,
+      "random_state": 42,
+      "n_jobs": -1,
+      "rf_n_estimators": 200,
+      "rf_max_depth": 20,
+      "xgb_n_estimators": 200,
+      "xgb_max_depth": 10,
+      "xgb_learning_rate": 0.1,
+      "svm_C": 1.0,
+      "svm_gamma": "scale",
+      "show_progress": true,
+      "log_level": "INFO"
+    },
+    "models": [
+      "random_forest",
+      "xgboost"
+    ]
+  },
+  "models": {
+    "random_forest": {
+      "model_name": "random_forest",
+      "train_time": 0.6921427249908447,
+      "eval_time": 0.18127059936523438,
+      "test_accuracy": 0.6216666666666667,
+      "cv_results": {},
+      "fold_metrics": [],
+      "aggregate_metrics": {
+        "accuracy": 0,
+        "macro_f1": 0
+      },
+      "model_path": "models/bb84/random_forest.joblib",
+      "plots": [
+        "results/bb84/random_forest_confusion_matrix.png",
+        "results/bb84/random_forest_per_class_f1.png"
+      ],
+      "shap_results": null,
+      "ablation_results": null,
+      "status": "completed",
+      "error": null
+    },
+    "xgboost": {
+      "model_name": "xgboost",
+      "train_time": 3.6858839988708496,
+      "eval_time": 0.06460785865783691,
+      "test_accuracy": 0.6245833333333334,
+      "cv_results": {},
+      "fold_metrics": [],
+      "aggregate_metrics": {
+        "accuracy": 0,
+        "macro_f1": 0
+      },
+      "model_path": "models/bb84/xgboost.joblib",
+      "plots": [
+        "results/bb84/xgboost_confusion_matrix.png",
+        "results/bb84/xgboost_per_class_f1.png"
+      ],
+      "shap_results": null,
+      "ablation_results": null,
+      "status": "completed",
+      "error": null
+    }
+  },
+  "baselines": {},
+  "total_duration": 0.0,
+  "status": "completed",
+  "error": null,
+  "completed_at": null
+}

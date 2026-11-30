@@ -1,0 +1,393 @@
+{
+  "config": {
+    "experiment_id": "bb84_20261129_184042",
+    "timestamp": "2026-11-29T18:42:01.694748",
+    "git_commit": "aa303db6",
+    "dataset_name": "QAD",
+    "dataset_variant": "balanced",
+    "n_samples": null,
+    "n_features": 68,
+    "class_distribution": {
+      "normal": 3000,
+      "intercept_resend": 3000,
+      "photon_number_splitting": 3000,
+      "beam_splitting": 3000,
+      "time_shift": 3000,
+      "trojan_horse": 3000,
+      "quantum_cloning": 3000,
+      "fake_state": 3000
+    },
+    "train_test_split": {
+      "test_size": 0.2,
+      "stratified": true
+    },
+    "cv_config": {
+      "folds": 5,
+      "shuffle": true
+    },
+    "random_seeds": {
+      "data_split": 42,
+      "models": 42,
+      "cv": 42
+    },
+    "model_hyperparameters": {
+      "test_size": 0.2,
+      "cv_folds": 5,
+      "random_state": 42,
+      "n_jobs": -1,
+      "rf_n_estimators": 200,
+      "rf_max_depth": 20,
+      "xgb_n_estimators": 200,
+      "xgb_max_depth": 10,
+      "xgb_learning_rate": 0.1,
+      "svm_C": 1.0,
+      "svm_gamma": "scale",
+      "show_progress": true,
+      "log_level": "INFO"
+    },
+    "models": [
+      "random_forest",
+      "xgboost",
+      "svm_rbf"
+    ]
+  },
+  "models": {
+    "random_forest": {
+      "model_name": "random_forest",
+      "train_time": 1.1061220169067383,
+      "eval_time": 0.09197998046875,
+      "test_accuracy": 0.9483333333333334,
+      "cv_results": {
+        "cv_scores": [
+          0.9484375,
+          0.9424479166666667,
+          0.9453125,
+          0.94140625,
+          0.9442708333333333
+        ],
+        "cv_f1_scores": [
+          0.9484499347385269,
+          0.9425059946616154,
+          0.9455690104309642,
+          0.9415228482384155,
+          0.9445420587898672
+        ]
+      },
+      "fold_metrics": [
+        {
+          "fold": 1,
+          "accuracy": 0.9484375,
+          "macro_f1": 0.9484499347385269,
+          "train_time": 0.878237247467041,
+          "eval_time": 0.03621625900268555
+        },
+        {
+          "fold": 2,
+          "accuracy": 0.9424479166666667,
+          "macro_f1": 0.9425059946616154,
+          "train_time": 0.8662436008453369,
+          "eval_time": 0.035869598388671875
+        },
+        {
+          "fold": 3,
+          "accuracy": 0.9453125,
+          "macro_f1": 0.9455690104309642,
+          "train_time": 0.8791565895080566,
+          "eval_time": 0.03652358055114746
+        },
+        {
+          "fold": 4,
+          "accuracy": 0.94140625,
+          "macro_f1": 0.9415228482384155,
+          "train_time": 0.8791851997375488,
+          "eval_time": 0.03632330894470215
+        },
+        {
+          "fold": 5,
+          "accuracy": 0.9442708333333333,
+          "macro_f1": 0.9445420587898672,
+          "train_time": 0.8867230415344238,
+          "eval_time": 0.036745309829711914
+        }
+      ],
+      "aggregate_metrics": {
+        "accuracy": 0.944375,
+        "macro_f1": 0.9445179693718778
+      },
+      "model_path": "models/bb84_monitors/random_forest.joblib",
+      "plots": [
+        "results/bb84_monitors/random_forest_confusion_matrix.png",
+        "results/bb84_monitors/random_forest_per_class_f1.png",
+        "results/bb84_monitors/random_forest_shap_summary.png"
+      ],
+      "shap_results": {
+        "top_features": [
+          [
+            "spectral_bandwidth",
+            0.029795758863325656
+          ],
+          [
+            "double_click_rate",
+            0.028903585689970576
+          ],
+          [
+            "vacuum_yield",
+            0.020876796137872536
+          ],
+          [
+            "rect_burst_energy",
+            0.018463429274655947
+          ],
+          [
+            "decoy_gain_ratio",
+            0.01696063417591408
+          ],
+          [
+            "jump_energy",
+            0.014204083114813854
+          ],
+          [
+            "diag_burst_energy",
+            0.012296563123135427
+          ],
+          [
+            "qber_rectilinear",
+            0.010768090583917353
+          ],
+          [
+            "spectral_centroid",
+            0.01036190034987517
+          ],
+          [
+            "key_gen_rate",
+            0.008620619190616408
+          ]
+        ],
+        "n_features": 68
+      },
+      "ablation_results": {
+        "baseline_accuracy": 0.9479166666666666,
+        "baseline_f1": 0.9480161364524045,
+        "groups": [
+          "A_statistical",
+          "B_burst",
+          "C_temporal_drift",
+          "D_error_clustering",
+          "E_autocorr_spectral",
+          "F_entropy_complexity",
+          "G_basis_dependent",
+          "H_channel_interaction"
+        ]
+      },
+      "status": "completed",
+      "error": null
+    },
+    "xgboost": {
+      "model_name": "xgboost",
+      "train_time": 5.758803844451904,
+      "eval_time": 0.0520632266998291,
+      "test_accuracy": 0.9704166666666667,
+      "cv_results": {
+        "cv_scores": [
+          0.9666666666666667,
+          0.9669270833333333,
+          0.9661458333333334,
+          0.9653645833333333,
+          0.965625
+        ],
+        "cv_f1_scores": [
+          0.9667297421616947,
+          0.9669603920885899,
+          0.9663010820019313,
+          0.96539957819414,
+          0.965732864454
+        ]
+      },
+      "fold_metrics": [
+        {
+          "fold": 1,
+          "accuracy": 0.9666666666666667,
+          "macro_f1": 0.9667297421616947,
+          "train_time": 3.3275227546691895,
+          "eval_time": 0.009619474411010742
+        },
+        {
+          "fold": 2,
+          "accuracy": 0.9669270833333333,
+          "macro_f1": 0.9669603920885899,
+          "train_time": 3.4278111457824707,
+          "eval_time": 0.029826879501342773
+        },
+        {
+          "fold": 3,
+          "accuracy": 0.9661458333333334,
+          "macro_f1": 0.9663010820019313,
+          "train_time": 3.5200414657592773,
+          "eval_time": 0.011295080184936523
+        },
+        {
+          "fold": 4,
+          "accuracy": 0.9653645833333333,
+          "macro_f1": 0.96539957819414,
+          "train_time": 3.2219908237457275,
+          "eval_time": 0.034938812255859375
+        },
+        {
+          "fold": 5,
+          "accuracy": 0.965625,
+          "macro_f1": 0.965732864454,
+          "train_time": 5.084874629974365,
+          "eval_time": 0.010925054550170898
+        }
+      ],
+      "aggregate_metrics": {
+        "accuracy": 0.9661458333333334,
+        "macro_f1": 0.9662247317800713
+      },
+      "model_path": "models/bb84_monitors/xgboost.joblib",
+      "plots": [
+        "results/bb84_monitors/xgboost_confusion_matrix.png",
+        "results/bb84_monitors/xgboost_per_class_f1.png",
+        "results/bb84_monitors/xgboost_shap_summary.png"
+      ],
+      "shap_results": {
+        "top_features": [
+          [
+            "double_click_rate",
+            1.4208019971847534
+          ],
+          [
+            "spectral_bandwidth",
+            1.028989553451538
+          ],
+          [
+            "detector_efficiency",
+            0.4228808283805847
+          ],
+          [
+            "qber_rectilinear",
+            0.4217031002044678
+          ],
+          [
+            "rect_burst_energy",
+            0.4110446870326996
+          ],
+          [
+            "vacuum_yield",
+            0.38374459743499756
+          ],
+          [
+            "jump_energy",
+            0.2089471071958542
+          ],
+          [
+            "diag_burst_energy",
+            0.20585288107395172
+          ],
+          [
+            "multi_scale_qber_32",
+            0.20566579699516296
+          ],
+          [
+            "decoy_gain_ratio",
+            0.17260043323040009
+          ]
+        ],
+        "n_features": 68
+      },
+      "ablation_results": {
+        "baseline_accuracy": 0.9702083333333333,
+        "baseline_f1": 0.9703413379190653,
+        "groups": [
+          "A_statistical",
+          "B_burst",
+          "C_temporal_drift",
+          "D_error_clustering",
+          "E_autocorr_spectral",
+          "F_entropy_complexity",
+          "G_basis_dependent",
+          "H_channel_interaction"
+        ]
+      },
+      "status": "completed",
+      "error": null
+    },
+    "svm_rbf": {
+      "model_name": "svm_rbf",
+      "train_time": 9.817065477371216,
+      "eval_time": 2.2670257091522217,
+      "test_accuracy": 0.95125,
+      "cv_results": {
+        "cv_scores": [
+          0.9434895833333333,
+          0.9416666666666667,
+          0.9450520833333333,
+          0.9427083333333334,
+          0.946875
+        ],
+        "cv_f1_scores": [
+          0.9437182878296667,
+          0.9417279707274087,
+          0.945188805652692,
+          0.9429731577474312,
+          0.9471208494022973
+        ]
+      },
+      "fold_metrics": [
+        {
+          "fold": 1,
+          "accuracy": 0.9434895833333333,
+          "macro_f1": 0.9437182878296667,
+          "train_time": 6.68281888961792,
+          "eval_time": 0.7635688781738281
+        },
+        {
+          "fold": 2,
+          "accuracy": 0.9416666666666667,
+          "macro_f1": 0.9417279707274087,
+          "train_time": 6.8437721729278564,
+          "eval_time": 0.8051116466522217
+        },
+        {
+          "fold": 3,
+          "accuracy": 0.9450520833333333,
+          "macro_f1": 0.945188805652692,
+          "train_time": 6.717017412185669,
+          "eval_time": 0.7639355659484863
+        },
+        {
+          "fold": 4,
+          "accuracy": 0.9427083333333334,
+          "macro_f1": 0.9429731577474312,
+          "train_time": 6.83845067024231,
+          "eval_time": 0.7817399501800537
+        },
+        {
+          "fold": 5,
+          "accuracy": 0.946875,
+          "macro_f1": 0.9471208494022973,
+          "train_time": 6.669900894165039,
+          "eval_time": 0.7680995464324951
+        }
+      ],
+      "aggregate_metrics": {
+        "accuracy": 0.9439583333333333,
+        "macro_f1": 0.9441458142718993
+      },
+      "model_path": "models/bb84_monitors/svm_rbf.joblib",
+      "plots": [
+        "results/bb84_monitors/svm_rbf_confusion_matrix.png",
+        "results/bb84_monitors/svm_rbf_per_class_f1.png"
+      ],
+      "shap_results": null,
+      "ablation_results": null,
+      "status": "completed",
+      "error": null
+    }
+  },
+  "baselines": {},
+  "total_duration": 0.0,
+  "status": "completed",
+  "error": null,
+  "completed_at": null
+}

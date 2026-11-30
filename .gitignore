@@ -75,7 +75,6 @@ models/
 # ==============================
 # Generated experiment outputs
 # ==============================
-results/
 outputs/
 runs/
 mlruns/
